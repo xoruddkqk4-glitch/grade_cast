@@ -798,6 +798,19 @@
       font-weight: 500;
     }
 
+    .warning-with-action {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .warning-with-action-text {
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+
     /* Chart */
     .chart-wrap {
       width: 100%;
@@ -950,6 +963,15 @@
     }
 
     tbody tr.row-duplicate .cell-input[data-field="name"] {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    tbody tr.row-outlier:not(.row-excluded) td:first-child {
+      box-shadow: inset 4px 0 0 var(--warning);
+    }
+
+    tbody tr.row-outlier:not(.row-excluded) .cell-input[data-field="grade1"] {
       border-color: var(--warning);
       background: var(--warning-bg);
     }
@@ -1442,10 +1464,10 @@
 
           <div class="pi-panel" aria-live="polite">
             <div class="pi-panel-header">
-              <span class="pi-panel-title">신뢰수준별 예측구간 (90% ~ 95%)</span>
-              <span class="pi-panel-meta">1% 단위 · 가로 범위</span>
+              <span class="pi-panel-title">신뢰수준별 예측구간 (50% ~ 95%)</span>
+              <span class="pi-panel-meta">실전(50·68%) ~ 보수(95%)</span>
             </div>
-            <ul id="piList" class="pi-list" aria-label="90%부터 95%까지 예측구간 목록"></ul>
+            <ul id="piList" class="pi-list" aria-label="50%부터 95%까지 예측구간 목록"></ul>
             <div id="piAxis" class="pi-axis hidden" aria-hidden="true">
               <span></span>
               <div class="pi-axis-scale">
@@ -1532,18 +1554,44 @@
 
       const SVG_NS = 'http://www.w3.org/2000/svg';
 
-      const PI_LEVELS = [90, 91, 92, 93, 94, 95];
+      const PI_LEVELS = [50, 68, 80, 90, 95];
 
       const Z_CRIT = {
+        50: 0.6745,
+        68: 0.9945,
+        80: 1.2816,
         90: 1.6449,
-        91: 1.6954,
-        92: 1.7507,
-        93: 1.8119,
-        94: 1.8808,
         95: 1.9600
       };
 
       const T_TABLES = {
+        50: [
+          null,
+          1.0000, 0.8165, 0.7649, 0.7407, 0.7267,
+          0.7176, 0.7111, 0.7064, 0.7027, 0.6998,
+          0.6974, 0.6955, 0.6938, 0.6924, 0.6912,
+          0.6901, 0.6892, 0.6884, 0.6876, 0.6870,
+          0.6864, 0.6858, 0.6853, 0.6848, 0.6844,
+          0.6840, 0.6837, 0.6834, 0.6830, 0.6828
+        ],
+        68: [
+          null,
+          1.8190, 1.3116, 1.1889, 1.1344, 1.1037,
+          1.0840, 1.0703, 1.0602, 1.0525, 1.0464,
+          1.0415, 1.0374, 1.0340, 1.0311, 1.0285,
+          1.0263, 1.0244, 1.0227, 1.0212, 1.0198,
+          1.0186, 1.0174, 1.0164, 1.0155, 1.0146,
+          1.0138, 1.0131, 1.0124, 1.0118, 1.0112
+        ],
+        80: [
+          null,
+          3.0777, 1.8856, 1.6377, 1.5332, 1.4759,
+          1.4398, 1.4149, 1.3968, 1.3830, 1.3722,
+          1.3634, 1.3562, 1.3502, 1.3450, 1.3406,
+          1.3368, 1.3334, 1.3304, 1.3277, 1.3253,
+          1.3232, 1.3212, 1.3195, 1.3178, 1.3163,
+          1.3150, 1.3137, 1.3125, 1.3114, 1.3104
+        ],
         90: [
           null,
           6.3138, 2.9200, 2.3534, 2.1318, 2.0150,
@@ -1552,42 +1600,6 @@
           1.7459, 1.7396, 1.7341, 1.7291, 1.7247,
           1.7207, 1.7171, 1.7139, 1.7109, 1.7081,
           1.7056, 1.7033, 1.7011, 1.6991, 1.6973
-        ],
-        91: [
-          null,
-          7.0264, 3.1040, 2.4708, 2.2261, 2.0978,
-          2.0192, 1.9662, 1.9280, 1.8992, 1.8768,
-          1.8588, 1.8440, 1.8317, 1.8213, 1.8123,
-          1.8046, 1.7978, 1.7918, 1.7864, 1.7816,
-          1.7773, 1.7734, 1.7699, 1.7667, 1.7637,
-          1.7610, 1.7585, 1.7561, 1.7540, 1.7520
-        ],
-        92: [
-          null,
-          7.9158, 3.3198, 2.6054, 2.3329, 2.1910,
-          2.1043, 2.0460, 2.0042, 1.9727, 1.9481,
-          1.9284, 1.9123, 1.8989, 1.8875, 1.8777,
-          1.8693, 1.8619, 1.8553, 1.8495, 1.8443,
-          1.8397, 1.8354, 1.8316, 1.8281, 1.8248,
-          1.8219, 1.8191, 1.8166, 1.8142, 1.8120
-        ],
-        93: [
-          null,
-          9.0579, 3.5782, 2.7626, 2.4559, 2.2974,
-          2.2011, 2.1365, 2.0902, 2.0554, 2.0283,
-          2.0067, 1.9889, 1.9742, 1.9617, 1.9509,
-          1.9417, 1.9335, 1.9264, 1.9200, 1.9143,
-          1.9092, 1.9045, 1.9003, 1.8965, 1.8929,
-          1.8897, 1.8867, 1.8839, 1.8813, 1.8789
-        ],
-        94: [
-          null,
-          10.5789, 3.8964, 2.9505, 2.6008, 2.4216,
-          2.3133, 2.2409, 2.1892, 2.1504, 2.1202,
-          2.0961, 2.0764, 2.0600, 2.0462, 2.0343,
-          2.0240, 2.0150, 2.0071, 2.0000, 1.9937,
-          1.9880, 1.9829, 1.9782, 1.9740, 1.9701,
-          1.9665, 1.9632, 1.9601, 1.9573, 1.9546
         ],
         95: [
           null,
@@ -1970,6 +1982,7 @@
             v.isActiveIncluded = matchesFilter;
             if (matchesFilter) {
               validRows.push({
+                rowId: row.id,
                 name: v.nameRes.ok && !v.nameRes.empty ? v.nameRes.value : '(이름 없음)',
                 organizer: v.organizer,
                 x: v.avgRes.value,
@@ -2009,6 +2022,8 @@
           activeModel: null,
           prediction: null,
           predictionIntervals: null,
+          outliers: [],
+          outlierMap: new Map(),
           x0: NaN,
           minX: NaN,
           maxX: NaN
@@ -2075,6 +2090,30 @@
         const prediction = hasX0 ? predictWithModel(activeModel, x0, 95) : null;
         const predictionIntervals = hasX0 ? predictIntervals(activeModel, x0) : null;
 
+        const outliers = [];
+        const outlierMap = new Map();
+        const fit = activeModel.fit;
+        if (validRows.length >= 5 && Number.isFinite(fit.s) && fit.s > 1e-12) {
+          for (let i = 0; i < validRows.length; i++) {
+            const d = validRows[i];
+            const h = 1 / fit.n + Math.pow(d.x - fit.meanX, 2) / fit.sxx;
+            const yVal = activeModel.type === 'logit' ? Math.log(d.p / (100 - d.p)) : d.p;
+            const yHat = fit.a + fit.b * d.x;
+            const residual = yVal - yHat;
+            const denom = fit.s * Math.sqrt(Math.max(1 - h, 1e-9));
+            const stdRes = denom > 1e-12 ? residual / denom : 0;
+            const predP = activeModel.type === 'logit' ? invLogitPercent(yHat) : clampPercent(yHat).value;
+            const errPercent = d.p - predP;
+
+            if (Math.abs(stdRes) >= 2.0) {
+              const info = { rowId: d.rowId, name: d.name, stdRes, errPercent };
+              outliers.push(info);
+              outlierMap.set(d.rowId, info);
+            }
+          }
+          outliers.sort((a, b) => Math.abs(b.stdRes) - Math.abs(a.stdRes));
+        }
+
         base.canFit = true;
         base.linear = linear;
         base.logit = logit;
@@ -2085,6 +2124,8 @@
         base.x0 = x0;
         base.prediction = prediction;
         base.predictionIntervals = predictionIntervals;
+        base.outliers = outliers;
+        base.outlierMap = outlierMap;
 
         return base;
       }
@@ -2185,8 +2226,10 @@
 
             const tr = document.createElement('tr');
             tr.dataset.rowId = String(row.id);
+            const outlierInfo = analysis.outlierMap ? analysis.outlierMap.get(row.id) : null;
             if (!v.isActiveIncluded) tr.classList.add('row-excluded');
             if (isDup) tr.classList.add('row-duplicate');
+            if (outlierInfo) tr.classList.add('row-outlier');
 
             // Use checkbox
             const tdUse = document.createElement('td');
@@ -2271,7 +2314,13 @@
 
             const g1Msg = document.createElement('div');
             g1Msg.className = 'cell-msg';
-            if (v.g1Error) g1Msg.textContent = v.g1Error;
+            if (v.g1Error) {
+              g1Msg.textContent = v.g1Error;
+            } else if (outlierInfo) {
+              const sign = outlierInfo.errPercent >= 0 ? '+' : '';
+              g1Msg.textContent = '이상치 (' + sign + outlierInfo.errPercent.toFixed(1) + '%p)';
+              g1Msg.classList.add('is-warn');
+            }
             tdG1.appendChild(g1Msg);
             tr.appendChild(tdG1);
 
@@ -2315,8 +2364,10 @@
           if (!v) continue;
 
           const isDup = v.nameRes.ok && !v.nameRes.empty && (analysis.nameCounts.get(v.nameRes.value) || 0) > 1;
+          const outlierInfo = analysis.outlierMap ? analysis.outlierMap.get(id) : null;
           curTr.classList.toggle('row-excluded', !v.isActiveIncluded);
           curTr.classList.toggle('row-duplicate', isDup);
+          curTr.classList.toggle('row-outlier', Boolean(outlierInfo));
 
           const tds = curTr.children;
           if (tds.length < 5) continue;
@@ -2349,7 +2400,17 @@
           const g1Input = tds[3].querySelector('input');
           const g1Msg = tds[3].querySelector('.cell-msg');
           g1Input.classList.toggle('is-invalid', Boolean(v.g1Error));
-          g1Msg.textContent = v.g1Error;
+          if (v.g1Error) {
+            g1Msg.textContent = v.g1Error;
+            g1Msg.className = 'cell-msg';
+          } else if (outlierInfo) {
+            const sign = outlierInfo.errPercent >= 0 ? '+' : '';
+            g1Msg.textContent = '이상치 (' + sign + outlierInfo.errPercent.toFixed(1) + '%p)';
+            g1Msg.className = 'cell-msg is-warn';
+          } else {
+            g1Msg.textContent = '';
+            g1Msg.className = 'cell-msg';
+          }
         }
 
         el.tableSummary.textContent = state.organizerFilter === 'all'
@@ -2528,6 +2589,33 @@
           }
           if (active.fit.b < 0) {
             addWarning('주의: 회귀 기울기가 음수입니다. 평균 점수와 1등급 비율의 관계를 다시 확인하세요.');
+          }
+          if (analysis.outliers && analysis.outliers.length > 0) {
+            const item = document.createElement('div');
+            item.className = 'warning-item warning-with-action';
+            const textSpan = document.createElement('span');
+            textSpan.className = 'warning-with-action-text';
+            const listText = analysis.outliers
+              .map(o => o.name + ' (' + (o.errPercent >= 0 ? '+' : '') + o.errPercent.toFixed(2) + '%p, ' + o.stdRes.toFixed(2) + 'σ)')
+              .join(', ');
+            textSpan.textContent = '이상치 감지: ' + listText + ' — 잔차가 커 예측구간이 넓어졌습니다. 표에서 "사용" 체크를 해제해 비교해 보세요.';
+            const btnExclude = document.createElement('button');
+            btnExclude.type = 'button';
+            btnExclude.className = 'btn btn-sm';
+            btnExclude.textContent = '이상치 ' + analysis.outliers.length + '건 제외';
+            btnExclude.addEventListener('click', () => {
+              const targetIds = new Set(analysis.outliers.map(o => o.rowId));
+              for (let i = 0; i < state.rows.length; i++) {
+                if (targetIds.has(state.rows[i].id)) {
+                  state.rows[i].use = false;
+                }
+              }
+              setDirty(true);
+              renderAll();
+            });
+            item.appendChild(textSpan);
+            item.appendChild(btnExclude);
+            el.warningsList.appendChild(item);
           }
         }
 
@@ -2726,28 +2814,29 @@
           const orgTag = (d.organizer === 'kice' || d.organizer === 'edu')
             ? '[' + ORGANIZER_LABELS[d.organizer] + '] '
             : '';
-          const tipStr = orgTag + d.name + ' · ' + d.x + ' / ' + d.p + '%';
+          const isOutlier = analysis.outlierMap && analysis.outlierMap.has(d.rowId);
+          const tipStr = orgTag + d.name + ' · ' + d.x + ' / ' + d.p + '%' + (isOutlier ? ' (이상치)' : '');
 
           const circle = svgEl('circle', {
             cx: cx.toFixed(2),
             cy: cy.toFixed(2),
-            r: 4,
+            r: isOutlier ? 4.8 : 4,
             class: 'chart-dot',
             tabindex: 0,
             role: 'img',
             'aria-label': tipStr,
             fill: 'var(--chart-dot)',
-            stroke: 'var(--chart-dot-stroke)',
-            'stroke-width': 1.5
+            stroke: isOutlier ? 'var(--warning)' : 'var(--chart-dot-stroke)',
+            'stroke-width': isOutlier ? 2.4 : 1.5
           });
           const title = svgEl('title');
-          title.textContent = orgTag + d.name + ': 평균 ' + d.x + '점, 1등급 ' + d.p + '%';
+          title.textContent = orgTag + d.name + ': 평균 ' + d.x + '점, 1등급 ' + d.p + '%' + (isOutlier ? ' (이상치)' : '');
           circle.appendChild(title);
 
           const showTip = () => {
-            circle.setAttribute('r', '6');
+            circle.setAttribute('r', isOutlier ? '6.8' : '6');
             tipText.textContent = tipStr;
-            const estW = Math.max(106, Math.min(200, tipStr.length * 6.8 + 14));
+            const estW = Math.max(106, Math.min(220, tipStr.length * 6.8 + 14));
             tipBg.setAttribute('width', estW.toFixed(0));
             const tx = Math.max(pad.left + 2, Math.min(pad.left + plotW - estW - 2, cx - estW / 2));
             const ty = cy - 30 < pad.top + 2 ? cy + 10 : cy - 30;
@@ -2758,7 +2847,7 @@
             tooltipLayer.setAttribute('display', 'inline');
           };
           const hideTip = () => {
-            circle.setAttribute('r', '4');
+            circle.setAttribute('r', isOutlier ? '4.8' : '4');
             tooltipLayer.setAttribute('display', 'none');
           };
           circle.addEventListener('mouseenter', showTip);
