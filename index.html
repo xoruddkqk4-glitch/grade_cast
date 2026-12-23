@@ -15,7 +15,7 @@
       --border-strong: #c3cede;
       --text: #0f172a;
       --text-secondary: #475569;
-      --text-muted: #64748b;
+      --text-muted: #526075;
       --primary: #3b5bdb;
       --primary-hover: #2f49b8;
       --primary-soft: #edf2ff;
@@ -27,6 +27,7 @@
       --warning-bg: #fef7e6;
       --warning-border: #f5d08a;
       --danger: #b91c1c;
+      --danger-hover: #991b1b;
       --danger-bg: #fef2f2;
       --danger-border: #f5b5b5;
       --virtual: #6d28d9;
@@ -45,8 +46,10 @@
       --chart-pred: #e11d48;
       --chart-pred-halo: rgba(225, 29, 72, 0.18);
       --chart-callout-bg: rgba(255, 255, 255, 0.94);
-      --radius: 12px;
       --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
       --font-sans: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
     }
 
@@ -72,6 +75,7 @@
       --warning-bg: rgba(245, 158, 11, 0.14);
       --warning-border: rgba(252, 211, 77, 0.35);
       --danger: #fca5a5;
+      --danger-hover: #f87171;
       --danger-bg: rgba(239, 68, 68, 0.15);
       --danger-border: rgba(252, 165, 165, 0.38);
       --virtual: #d8b4fe;
@@ -229,11 +233,12 @@
       color: var(--text-muted);
       height: 30px;
       padding: 0 8px;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     .btn-danger-ghost:hover {
@@ -248,7 +253,19 @@
       color: #ffffff;
     }
 
+    .btn-danger-solid:hover {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+      color: #ffffff;
+    }
+
     [data-theme="dark"] .btn-danger-solid {
+      color: #0b1120;
+    }
+
+    [data-theme="dark"] .btn-danger-solid:hover {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
       color: #0b1120;
     }
 
@@ -258,6 +275,11 @@
       flex-direction: column;
       gap: 8px;
       margin-bottom: 16px;
+    }
+
+    .banners:not(:has(.banner:not(.hidden))),
+    .banners.is-empty {
+      display: none;
     }
 
     .banner {
@@ -271,6 +293,7 @@
       background: var(--surface);
       font-size: 0.86rem;
       font-weight: 500;
+      overflow-wrap: anywhere;
     }
 
     .banner-virtual {
@@ -307,24 +330,32 @@
       border: none;
       background: transparent;
       color: inherit;
-      font-size: 1rem;
+      font-size: 1.1rem;
       line-height: 1;
       cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 4px;
-      opacity: 0.8;
+      min-width: 32px;
+      min-height: 32px;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      opacity: 0.85;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
     }
 
     .banner-close:hover {
       opacity: 1;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] .banner-close:hover {
+      background: rgba(241, 245, 249, 0.12);
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.01em;
       white-space: nowrap;
@@ -364,8 +395,8 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
+      border-radius: var(--radius-md);
+      padding: 16px;
       box-shadow: var(--shadow-sm);
       min-width: 0;
     }
@@ -377,6 +408,13 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 14px;
+    }
+
+    .card-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -397,7 +435,11 @@
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 12px;
       align-items: end;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+    }
+
+    .filter-row {
+      margin-bottom: 14px;
     }
 
     .field {
@@ -478,6 +520,16 @@
     .segmented input[type="radio"]:focus-visible + label {
       outline: 2px solid var(--primary);
       outline-offset: 1px;
+    }
+
+    .segmented-full {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .segmented-full label {
+      padding: 0 8px;
     }
 
     /* Hero Output */
@@ -588,7 +640,7 @@
     }
 
     .warning-item {
-      padding: 8px 11px;
+      padding: 8px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--warning-border);
       background: var(--warning-bg);
@@ -596,6 +648,7 @@
       font-size: 0.82rem;
       font-weight: 600;
       line-height: 1.4;
+      overflow-wrap: anywhere;
     }
 
     .warning-item.info {
@@ -616,6 +669,16 @@
       width: 100%;
       height: auto;
       max-width: 100%;
+    }
+
+    .chart-dot {
+      cursor: pointer;
+      transition: r 0.15s ease;
+    }
+
+    .chart-dot:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
     }
 
     .legend {
@@ -667,6 +730,8 @@
     .table-wrap {
       width: 100%;
       overflow-x: auto;
+      padding: 8px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
     }
@@ -684,15 +749,33 @@
       font-size: 0.76rem;
       font-weight: 700;
       text-align: center;
-      padding: 9px 4px;
+      padding: 9px 6px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
+    }
+
+    thead th:first-child {
+      border-top-left-radius: var(--radius-sm);
+      border-bottom-left-radius: var(--radius-sm);
+    }
+
+    thead th:last-child {
+      border-top-right-radius: var(--radius-sm);
+      border-bottom-right-radius: var(--radius-sm);
     }
 
     tbody td {
       padding: 6px 4px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
+    }
+
+    tbody tr:not(.empty-row) {
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:not(.empty-row):hover {
+      background: var(--surface-subtle);
     }
 
     tbody tr:last-child td {
@@ -714,6 +797,7 @@
     .col-avg { width: 22%; }
     .col-g1 { width: 22%; }
     .col-del { width: 52px; text-align: center; }
+    .col-del-cell { text-align: center; }
 
     .cell-check-wrap {
       display: flex;
@@ -733,13 +817,14 @@
       width: 100%;
       height: 32px;
       padding: 0 7px;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--text);
       font-size: 0.84rem;
       font-variant-numeric: tabular-nums;
       text-align: center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .cell-input:focus {
@@ -755,7 +840,7 @@
 
     .cell-msg {
       margin-top: 2px;
-      font-size: 0.69rem;
+      font-size: 0.75rem;
       line-height: 1.25;
       text-align: center;
       color: var(--danger);
@@ -767,11 +852,35 @@
       color: var(--warning);
     }
 
+    .cell-msg.is-org {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .cell-msg.is-org-kice {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
     .empty-row td {
       padding: 24px 12px;
       text-align: center;
       color: var(--text-muted);
       font-size: 0.86rem;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .paste-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .table-footer {
@@ -858,14 +967,26 @@
       z-index: 1000;
     }
 
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
     .modal-dialog {
       width: 100%;
       max-width: 400px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       padding: 20px;
       box-shadow: var(--shadow-md);
+      animation: modalIn 0.16s ease;
     }
 
     .modal-title {
@@ -925,8 +1046,9 @@
       }
 
       .btn {
-        height: 35px;
-        padding: 0 8px;
+        min-height: 40px;
+        height: auto;
+        padding: 6px 8px;
         font-size: 0.8rem;
       }
 
@@ -942,8 +1064,15 @@
       }
 
       .segmented label {
-        padding: 0 6px;
+        min-height: 40px;
+        height: auto;
+        padding: 4px 6px;
         font-size: 0.82rem;
+      }
+
+      .segmented-full label {
+        font-size: 0.78rem;
+        padding: 4px 4px;
       }
 
       .hero-result {
@@ -974,34 +1103,60 @@
         font-size: 0.82rem;
       }
 
+      .table-wrap {
+        padding: 6px;
+      }
+
       table {
-        font-size: 0.76rem;
+        font-size: 0.78rem;
       }
 
       thead th {
-        font-size: 0.69rem;
+        font-size: 0.75rem;
         padding: 7px 2px;
       }
 
       tbody td {
-        padding: 5px 2px;
+        padding: 6px 2px;
       }
 
       .col-use { width: 32px; }
       .col-name { width: 34%; }
       .col-avg { width: 21%; }
       .col-g1 { width: 21%; }
-      .col-del { width: 42px; }
+      .col-del { width: 44px; }
 
       .cell-input {
-        height: 30px;
+        height: 36px;
         padding: 0 3px;
-        font-size: 0.76rem;
+        font-size: 0.78rem;
       }
 
       .btn-danger-ghost {
-        padding: 0 4px;
-        font-size: 0.72rem;
+        min-height: 36px;
+        height: auto;
+        padding: 4px 4px;
+        font-size: 0.75rem;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .btn,
+      .segmented label {
+        min-height: 44px;
+      }
+
+      .banner-close {
+        min-width: 40px;
+        min-height: 40px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
@@ -1012,7 +1167,6 @@
       <div class="brand">
         <h1><span class="brand-mark">Grade</span>_Cast</h1>
         <span class="brand-sub">수능 영어 1등급 비율 예측</span>
-        <span id="headerVirtualBadge" class="badge badge-virtual hidden">가상 데이터</span>
       </div>
       <div class="actions">
         <button type="button" class="btn" id="btnSample">예시 넣기</button>
@@ -1038,7 +1192,6 @@
         <article class="card">
           <div class="card-header">
             <h2 class="card-title">예측 결과</h2>
-            <span id="dirtyBadge" class="badge badge-neutral">저장됨</span>
           </div>
 
           <div class="controls-row">
@@ -1055,6 +1208,20 @@
                 <label for="modeLinear">선형</label>
                 <input type="radio" name="modelMode" id="modeLogit" value="logit">
                 <label for="modeLogit">로짓</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <div class="field">
+              <span class="field-label">주관 기관 (6·9·11월 평가원 · 그 외 교육청)</span>
+              <div class="segmented segmented-full" role="radiogroup" aria-label="주관 기관 필터">
+                <input type="radio" name="organizerFilter" id="orgAll" value="all" checked>
+                <label for="orgAll">전체 (<span id="orgCountAll">0</span>)</label>
+                <input type="radio" name="organizerFilter" id="orgKice" value="kice">
+                <label for="orgKice">평가원 (<span id="orgCountKice">0</span>)</label>
+                <input type="radio" name="organizerFilter" id="orgEdu" value="edu">
+                <label for="orgEdu">교육청 (<span id="orgCountEdu">0</span>)</label>
               </div>
             </div>
           </div>
@@ -1089,7 +1256,7 @@
               <div id="metricR2" class="metric-value">-</div>
             </div>
             <div class="metric-box">
-              <div class="metric-label">잔차 표준오차 (s)</div>
+              <div class="metric-label" title="모형 예측값과 실제값 사이의 평균적인 오차 크기 (95% 예측구간 계산에 사용)">잔차 표준오차 (s)</div>
               <div id="metricSe" class="metric-value">-</div>
             </div>
             <div class="metric-box">
@@ -1126,7 +1293,10 @@
         <article class="card">
           <div class="card-header">
             <h2 class="card-title">시험 데이터</h2>
-            <button type="button" class="btn btn-sm" id="btnAddRow">+ 행 추가</button>
+            <div class="card-header-actions">
+              <span id="dirtyBadge" class="badge badge-neutral">비어 있음</span>
+              <button type="button" class="btn btn-sm" id="btnAddRow">+ 행 추가</button>
+            </div>
           </div>
 
           <div class="table-wrap">
@@ -1155,11 +1325,11 @@
             <h2 class="card-title">엑셀 3열 붙여넣기</h2>
             <span class="card-meta">시험 · 평균 · 비율</span>
           </div>
-          <p class="paste-help">엑셀/스프레드시트에서 3열(시험, 평균, 1등급 비율)을 복사해 붙여넣으세요. 실패한 줄은 입력창에 남습니다.</p>
+          <p class="paste-help">엑셀/스프레드시트에서 정확히 3열(시험 YYYY-MM, 평균 0~100, 1등급 비율 0초과~100미만)을 복사해 붙여넣으세요. 실패한 줄은 입력창에 남습니다.</p>
           <textarea id="pasteInput" class="paste-area" placeholder="예시:&#10;2026-06&#9;68.5&#9;8.2&#10;2026년 9월&#9;64.0&#9;6.4%"></textarea>
           <div class="paste-actions">
             <span id="pasteStatus" class="paste-status"></span>
-            <div class="actions" style="width: auto; display: flex;">
+            <div class="paste-btn-group">
               <button type="button" class="btn btn-sm btn-ghost" id="btnClearPaste">비우기</button>
               <button type="button" class="btn btn-sm btn-primary" id="btnApplyPaste">표에 추가</button>
             </div>
@@ -1173,7 +1343,7 @@
     </footer>
   </div>
 
-  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
     <div class="modal-dialog">
       <h3 id="confirmTitle" class="modal-title">덮어쓰기 확인</h3>
       <p id="confirmMessage" class="modal-body">저장하지 않은 데이터가 있습니다. 현재 데이터를 덮어쓸까요?</p>
@@ -1210,15 +1380,25 @@
         { name: '2002-09', average: 73, grade1: 15, use: true }
       ];
 
+      const KICE_MONTHS = new Set([6, 9, 11]);
+      const ORGANIZER_LABELS = {
+        all: '전체',
+        kice: '평가원',
+        edu: '교육청',
+        unknown: '미분류'
+      };
+
       let nextRowId = 1;
       const state = {
         rows: [],
         modelMode: 'auto',
+        organizerFilter: 'all',
         predictRaw: '',
         isDirty: false,
         isVirtualData: false,
         theme: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light',
-        pendingConfirm: null
+        pendingConfirm: null,
+        lastFocusedEl: null
       };
 
       const el = {
@@ -1227,7 +1407,7 @@
         btnSave: document.getElementById('btnSave'),
         btnTheme: document.getElementById('btnTheme'),
         fileInput: document.getElementById('fileInput'),
-        headerVirtualBadge: document.getElementById('headerVirtualBadge'),
+        bannersWrap: document.querySelector('.banners'),
         virtualBanner: document.getElementById('virtualBanner'),
         feedbackBanner: document.getElementById('feedbackBanner'),
         feedbackText: document.getElementById('feedbackText'),
@@ -1235,6 +1415,10 @@
         dirtyBadge: document.getElementById('dirtyBadge'),
         predictInput: document.getElementById('predictInput'),
         modeRadios: document.querySelectorAll('input[name="modelMode"]'),
+        organizerRadios: document.querySelectorAll('input[name="organizerFilter"]'),
+        orgCountAll: document.getElementById('orgCountAll'),
+        orgCountKice: document.getElementById('orgCountKice'),
+        orgCountEdu: document.getElementById('orgCountEdu'),
         predValue: document.getElementById('predValue'),
         predInterval: document.getElementById('predInterval'),
         clampNote: document.getElementById('clampNote'),
@@ -1303,6 +1487,13 @@
           ok: true,
           value: yearStr + '-' + String(month).padStart(2, '0')
         };
+      }
+
+      function classifyOrganizer(nameRes) {
+        if (!nameRes || !nameRes.ok || nameRes.empty) return 'unknown';
+        const month = Number(nameRes.value.slice(5, 7));
+        if (!Number.isInteger(month) || month < 1 || month > 12) return 'unknown';
+        return KICE_MONTHS.has(month) ? 'kice' : 'edu';
       }
 
       function parseNumberField(raw) {
@@ -1494,12 +1685,15 @@
         const validRows = [];
         const nameCounts = new Map();
         const validations = new Map();
+        const organizerCounts = { all: 0, kice: 0, edu: 0 };
         let excludedInvalid = 0;
         let excludedUnchecked = 0;
+        let excludedByFilter = 0;
 
         for (let i = 0; i < state.rows.length; i++) {
           const row = state.rows[i];
           const v = validateRow(row);
+          v.organizer = classifyOrganizer(v.nameRes);
           validations.set(row.id, v);
 
           if (v.nameRes.ok && !v.nameRes.empty) {
@@ -1507,15 +1701,28 @@
           }
 
           if (!row.use) {
+            v.isActiveIncluded = false;
             excludedUnchecked++;
           } else if (!v.isIncluded) {
+            v.isActiveIncluded = false;
             excludedInvalid++;
           } else {
-            validRows.push({
-              name: v.nameRes.ok && !v.nameRes.empty ? v.nameRes.value : '(이름 없음)',
-              x: v.avgRes.value,
-              p: v.g1Res.value
-            });
+            organizerCounts.all++;
+            if (v.organizer === 'kice') organizerCounts.kice++;
+            else if (v.organizer === 'edu') organizerCounts.edu++;
+
+            const matchesFilter = state.organizerFilter === 'all' || v.organizer === state.organizerFilter;
+            v.isActiveIncluded = matchesFilter;
+            if (matchesFilter) {
+              validRows.push({
+                name: v.nameRes.ok && !v.nameRes.empty ? v.nameRes.value : '(이름 없음)',
+                organizer: v.organizer,
+                x: v.avgRes.value,
+                p: v.g1Res.value
+              });
+            } else {
+              excludedByFilter++;
+            }
           }
         }
 
@@ -1534,8 +1741,11 @@
           duplicates,
           nameCounts,
           validRows,
+          organizerCounts,
+          organizerFilter: state.organizerFilter,
           excludedInvalid,
           excludedUnchecked,
+          excludedByFilter,
           canFit: false,
           reason: '',
           linear: null,
@@ -1549,7 +1759,11 @@
         };
 
         if (validRows.length < 3) {
-          base.reason = '유효 데이터가 3개 이상 필요합니다. (현재 ' + validRows.length + '개)';
+          if (state.organizerFilter === 'all') {
+            base.reason = '유효 데이터가 3개 이상 필요합니다. (현재 ' + validRows.length + '개)';
+          } else {
+            base.reason = '선택한 주관 기관(' + ORGANIZER_LABELS[state.organizerFilter] + ')의 유효 데이터가 3개 이상 필요합니다. (현재 ' + validRows.length + '개)';
+          }
           return base;
         }
 
@@ -1622,14 +1836,22 @@
         el.btnTheme.textContent = state.theme === 'dark' ? '라이트 모드' : '다크 모드';
       }
 
+      function syncBannersVisibility() {
+        if (!el.bannersWrap) return;
+        const anyVisible = !el.virtualBanner.classList.contains('hidden') || !el.feedbackBanner.classList.contains('hidden');
+        el.bannersWrap.classList.toggle('is-empty', !anyVisible);
+      }
+
       function showFeedback(message, kind) {
         el.feedbackText.textContent = message;
         el.feedbackBanner.className = 'banner banner-' + (kind || 'info');
+        syncBannersVisibility();
       }
 
       function hideFeedback() {
         el.feedbackBanner.className = 'banner hidden';
         el.feedbackText.textContent = '';
+        syncBannersVisibility();
       }
 
       function setDirty(dirty) {
@@ -1637,16 +1859,17 @@
         if (state.rows.length === 0 && !dirty) {
           el.dirtyBadge.textContent = '비어 있음';
         } else {
-          el.dirtyBadge.textContent = dirty ? '미저장' : '저장됨';
+          el.dirtyBadge.textContent = dirty ? '변경사항 있음' : '저장됨';
         }
       }
 
       function updateVirtualUI() {
-        el.headerVirtualBadge.classList.toggle('hidden', !state.isVirtualData);
         el.virtualBanner.classList.toggle('hidden', !state.isVirtualData);
+        syncBannersVisibility();
       }
 
       function openConfirm(message, onConfirm) {
+        state.lastFocusedEl = document.activeElement;
         el.confirmMessage.textContent = message;
         state.pendingConfirm = onConfirm;
         el.confirmModal.classList.remove('hidden');
@@ -1654,8 +1877,13 @@
       }
 
       function closeConfirm() {
+        const restoreEl = state.lastFocusedEl;
         state.pendingConfirm = null;
+        state.lastFocusedEl = null;
         el.confirmModal.classList.add('hidden');
+        if (restoreEl && typeof restoreEl.focus === 'function') {
+          restoreEl.focus();
+        }
       }
 
       function maybeConfirmOverwrite(message, action) {
@@ -1676,7 +1904,19 @@
           tr.className = 'empty-row';
           const td = document.createElement('td');
           td.colSpan = 5;
-          td.textContent = '데이터가 없습니다. "+ 행 추가", "예시 넣기", 또는 "파일 불러오기"로 데이터를 입력하세요.';
+          const wrap = document.createElement('div');
+          wrap.className = 'empty-state';
+          const msg = document.createElement('span');
+          msg.textContent = '데이터가 없습니다. "+ 행 추가", "파일 불러오기" 또는 예시 데이터로 시작하세요.';
+          const cta = document.createElement('button');
+          cta.type = 'button';
+          cta.className = 'btn btn-sm';
+          cta.id = 'btnEmptySample';
+          cta.textContent = '예시 데이터로 체험하기';
+          cta.addEventListener('click', loadSampleData);
+          wrap.appendChild(msg);
+          wrap.appendChild(cta);
+          td.appendChild(wrap);
           tr.appendChild(td);
           el.tbody.appendChild(tr);
         } else {
@@ -1687,7 +1927,7 @@
 
             const tr = document.createElement('tr');
             tr.dataset.rowId = String(row.id);
-            if (!v.isIncluded) tr.classList.add('row-excluded');
+            if (!v.isActiveIncluded) tr.classList.add('row-excluded');
             if (isDup) tr.classList.add('row-duplicate');
 
             // Use checkbox
@@ -1723,6 +1963,12 @@
             } else if (isDup) {
               nameMsg.textContent = '중복';
               nameMsg.classList.add('is-warn');
+            } else if (v.organizer === 'kice') {
+              nameMsg.textContent = ORGANIZER_LABELS.kice;
+              nameMsg.classList.add('is-org-kice');
+            } else if (v.organizer === 'edu') {
+              nameMsg.textContent = ORGANIZER_LABELS.edu;
+              nameMsg.classList.add('is-org');
             }
             tdName.appendChild(nameMsg);
             tr.appendChild(tdName);
@@ -1773,7 +2019,7 @@
 
             // Delete button
             const tdDel = document.createElement('td');
-            tdDel.style.textAlign = 'center';
+            tdDel.className = 'col-del-cell';
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
             delBtn.className = 'btn-danger-ghost';
@@ -1791,14 +2037,18 @@
           }
         }
 
-        el.tableSummary.textContent = '전체 ' + state.rows.length + '행 · 유효 ' + analysis.validRows.length + '행';
+        el.tableSummary.textContent = state.organizerFilter === 'all'
+          ? '전체 ' + state.rows.length + '행 · 유효 ' + analysis.validRows.length + '행'
+          : '전체 ' + state.rows.length + '행 · ' + ORGANIZER_LABELS[state.organizerFilter] + ' 유효 ' + analysis.validRows.length + '행';
       }
 
       function updateRowVisuals(rowId, analysis) {
-        const tr = el.tbody.querySelector('tr[data-row-id="' + rowId + '"]');
-        if (!tr) return;
+        if (rowId !== null && rowId !== undefined) {
+          const tr = el.tbody.querySelector('tr[data-row-id="' + rowId + '"]');
+          if (!tr) return;
+        }
 
-        // Re-evaluate all rows for duplicate badges without destroying input focus
+        // Re-evaluate all rows for duplicate badges, organizer tags, and filter state without destroying input focus
         const allTrs = el.tbody.querySelectorAll('tr[data-row-id]');
         for (let i = 0; i < allTrs.length; i++) {
           const curTr = allTrs[i];
@@ -1807,7 +2057,7 @@
           if (!v) continue;
 
           const isDup = v.nameRes.ok && !v.nameRes.empty && (analysis.nameCounts.get(v.nameRes.value) || 0) > 1;
-          curTr.classList.toggle('row-excluded', !v.isIncluded);
+          curTr.classList.toggle('row-excluded', !v.isActiveIncluded);
           curTr.classList.toggle('row-duplicate', isDup);
 
           const tds = curTr.children;
@@ -1822,6 +2072,12 @@
           } else if (isDup) {
             nameMsg.textContent = '중복';
             nameMsg.className = 'cell-msg is-warn';
+          } else if (v.organizer === 'kice') {
+            nameMsg.textContent = ORGANIZER_LABELS.kice;
+            nameMsg.className = 'cell-msg is-org-kice';
+          } else if (v.organizer === 'edu') {
+            nameMsg.textContent = ORGANIZER_LABELS.edu;
+            nameMsg.className = 'cell-msg is-org';
           } else {
             nameMsg.textContent = '';
             nameMsg.className = 'cell-msg';
@@ -1838,7 +2094,9 @@
           g1Msg.textContent = v.g1Error;
         }
 
-        el.tableSummary.textContent = '전체 ' + state.rows.length + '행 · 유효 ' + analysis.validRows.length + '행';
+        el.tableSummary.textContent = state.organizerFilter === 'all'
+          ? '전체 ' + state.rows.length + '행 · 유효 ' + analysis.validRows.length + '행'
+          : '전체 ' + state.rows.length + '행 · ' + ORGANIZER_LABELS[state.organizerFilter] + ' 유효 ' + analysis.validRows.length + '행';
       }
 
       function renderMetricsAndWarnings(analysis) {
@@ -1853,6 +2111,9 @@
           el.warningsList.appendChild(item);
         };
 
+        el.orgCountAll.textContent = String(analysis.organizerCounts.all);
+        el.orgCountKice.textContent = String(analysis.organizerCounts.kice);
+        el.orgCountEdu.textContent = String(analysis.organizerCounts.edu);
         el.metricCount.textContent = analysis.validRows.length + '개';
 
         if (!analysis.canFit) {
@@ -1885,7 +2146,8 @@
           el.metricLoocvLin.classList.toggle('metric-highlight', active.type === 'linear' && analysis.linear.loocv !== null);
           el.metricLoocvLog.classList.toggle('metric-highlight', active.type === 'logit' && analysis.logit.loocv !== null);
 
-          el.chartSubtitle.textContent = active.label + ' 모형 · 범위 ' + analysis.minX.toFixed(1) + ' ~ ' + analysis.maxX.toFixed(1) + '점';
+          el.chartSubtitle.textContent = active.label + ' 모형 · ' + ORGANIZER_LABELS[analysis.organizerFilter] +
+            ' · 범위 ' + analysis.minX.toFixed(1) + ' ~ ' + analysis.maxX.toFixed(1) + '점';
 
           if (analysis.prediction) {
             el.predValue.textContent = analysis.prediction.point.toFixed(2) + '%';
@@ -1926,8 +2188,11 @@
           addWarning('경고: 같은 시험(연도-월)이 중복되었습니다: ' + analysis.duplicates.join(', '));
         }
 
-        if (analysis.excludedInvalid > 0 || analysis.excludedUnchecked > 0) {
+        if (analysis.excludedInvalid > 0 || analysis.excludedUnchecked > 0 || analysis.excludedByFilter > 0) {
           const parts = [];
+          if (analysis.excludedByFilter > 0) {
+            parts.push('주관 기관 필터(' + ORGANIZER_LABELS[analysis.organizerFilter] + ')로 ' + analysis.excludedByFilter + '개 행 제외.');
+          }
           if (analysis.excludedInvalid > 0) {
             parts.push('빈 값 또는 범위 밖으로 ' + analysis.excludedInvalid + '개 행이 계산에서 제외되었습니다.');
           }
@@ -2124,20 +2389,65 @@
           'stroke-linecap': 'round'
         }));
 
+        // Tooltip layer (pure SVG, updated via textContent only)
+        const tooltipLayer = svgEl('g', { display: 'none', 'pointer-events': 'none' });
+        const tipBg = svgEl('rect', {
+          x: 0, y: 0, width: 176, height: 26, rx: 6,
+          fill: 'var(--chart-callout-bg)', stroke: 'var(--chart-axis)', 'stroke-width': 1
+        });
+        const tipText = svgEl('text', {
+          x: 8, y: 17, fill: 'var(--text)', 'font-size': 11.5, 'font-weight': 600
+        });
+        tooltipLayer.appendChild(tipBg);
+        tooltipLayer.appendChild(tipText);
+
         // Scatter points
         for (let i = 0; i < analysis.validRows.length; i++) {
           const d = analysis.validRows[i];
+          const cx = sx(d.x);
+          const cy = sy(d.p);
+          const orgTag = (d.organizer === 'kice' || d.organizer === 'edu')
+            ? '[' + ORGANIZER_LABELS[d.organizer] + '] '
+            : '';
+          const tipStr = orgTag + d.name + ' · 평균 ' + d.x + ' · ' + d.p + '%';
+
           const circle = svgEl('circle', {
-            cx: sx(d.x).toFixed(2),
-            cy: sy(d.p).toFixed(2),
+            cx: cx.toFixed(2),
+            cy: cy.toFixed(2),
             r: 5,
+            class: 'chart-dot',
+            tabindex: 0,
+            role: 'img',
+            'aria-label': tipStr,
             fill: 'var(--chart-dot)',
             stroke: 'var(--chart-dot-stroke)',
             'stroke-width': 1.8
           });
           const title = svgEl('title');
-          title.textContent = d.name + ': 평균 ' + d.x + '점, 1등급 ' + d.p + '%';
+          title.textContent = orgTag + d.name + ': 평균 ' + d.x + '점, 1등급 ' + d.p + '%';
           circle.appendChild(title);
+
+          const showTip = () => {
+            circle.setAttribute('r', '7.5');
+            tipText.textContent = tipStr;
+            const estW = Math.max(120, Math.min(240, tipStr.length * 7.8 + 18));
+            tipBg.setAttribute('width', estW.toFixed(0));
+            const tx = Math.max(pad.left + 4, Math.min(pad.left + plotW - estW - 4, cx - estW / 2));
+            const ty = cy - 36 < pad.top + 4 ? cy + 14 : cy - 36;
+            tipBg.setAttribute('x', tx.toFixed(1));
+            tipBg.setAttribute('y', ty.toFixed(1));
+            tipText.setAttribute('x', (tx + 9).toFixed(1));
+            tipText.setAttribute('y', (ty + 17).toFixed(1));
+            tooltipLayer.setAttribute('display', 'inline');
+          };
+          const hideTip = () => {
+            circle.setAttribute('r', '5');
+            tooltipLayer.setAttribute('display', 'none');
+          };
+          circle.addEventListener('mouseenter', showTip);
+          circle.addEventListener('focus', showTip);
+          circle.addEventListener('mouseleave', hideTip);
+          circle.addEventListener('blur', hideTip);
           plotLayer.appendChild(circle);
         }
 
@@ -2229,6 +2539,8 @@
         });
         yTitle.textContent = '1등급 비율 (%)';
         svg.appendChild(yTitle);
+
+        svg.appendChild(tooltipLayer);
       }
 
       function renderAll(options) {
@@ -2236,6 +2548,8 @@
         const analysis = analyzeData();
         if (!opts.skipTable) {
           renderTable(analysis, opts.focusRowId);
+        } else if (opts.refreshAllRows) {
+          updateRowVisuals(null, analysis);
         } else if (opts.rowId) {
           updateRowVisuals(opts.rowId, analysis);
         }
@@ -2249,8 +2563,8 @@
         state.predictRaw = '65';
         el.predictInput.value = '65';
         setDirty(true);
+        hideFeedback();
         updateVirtualUI();
-        showFeedback('가상 데이터(검증용 7개 시험)를 불러왔습니다. 평균 65점 예측 결과를 확인하세요.', 'info');
         renderAll();
       }
 
@@ -2318,6 +2632,10 @@
 
       function handleFileSelected(file) {
         if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          showFeedback('파일 불러오기 실패: 파일 크기가 2MB를 초과합니다. 기존 데이터를 유지합니다.', 'error');
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
           let parsed;
@@ -2364,8 +2682,12 @@
           const line = lines[i];
           if (line.trim() === '') continue;
 
-          const cols = line.includes('\t') ? line.split('\t') : line.split(',');
-          if (cols.length < 3) {
+          const rawCols = line.includes('\t') ? line.split('\t') : line.split(',');
+          const cols = rawCols.slice();
+          while (cols.length > 3 && cols[cols.length - 1].trim() === '') {
+            cols.pop();
+          }
+          if (cols.length !== 3) {
             failed.push(line);
             continue;
           }
@@ -2463,6 +2785,15 @@
         });
       }
 
+      for (let i = 0; i < el.organizerRadios.length; i++) {
+        el.organizerRadios[i].addEventListener('change', (e) => {
+          if (e.target.checked) {
+            state.organizerFilter = e.target.value;
+            renderAll({ skipTable: true, refreshAllRows: true });
+          }
+        });
+      }
+
       el.btnAddRow.addEventListener('click', () => {
         const row = createRow('', '', '', true);
         state.rows.push(row);
@@ -2551,8 +2882,22 @@
         if (e.target === el.confirmModal) closeConfirm();
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !el.confirmModal.classList.contains('hidden')) {
+        if (el.confirmModal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') {
           closeConfirm();
+          return;
+        }
+        if (e.key === 'Tab') {
+          const focusables = [el.btnConfirmCancel, el.btnConfirmOk];
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
         }
       });
 
