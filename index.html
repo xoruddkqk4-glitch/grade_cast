@@ -588,7 +588,7 @@
       margin-top: 2px;
     }
 
-    /* Prediction Interval Breakdown (100% ~ 95%) */
+    /* Prediction Interval Breakdown (90% ~ 95%) */
     .pi-panel {
       padding: 12px;
       border-radius: var(--radius-sm);
@@ -668,12 +668,6 @@
     .pi-range {
       font-weight: 700;
       color: var(--text);
-    }
-
-    .pi-note {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--text-muted);
     }
 
     /* Metrics Grid */
@@ -1337,10 +1331,10 @@
 
           <div class="pi-panel" aria-live="polite">
             <div class="pi-panel-header">
-              <span class="pi-panel-title">신뢰수준별 예측구간 (100% ~ 95%)</span>
+              <span class="pi-panel-title">신뢰수준별 예측구간 (90% ~ 95%)</span>
               <span class="pi-panel-meta">1% 단위</span>
             </div>
-            <ul id="piList" class="pi-list" aria-label="100%부터 95%까지 예측구간 목록"></ul>
+            <ul id="piList" class="pi-list" aria-label="90%부터 95%까지 예측구간 목록"></ul>
           </div>
 
           <div class="metrics-grid">
@@ -1465,52 +1459,62 @@
 
       const SVG_NS = 'http://www.w3.org/2000/svg';
 
-      const PI_LEVELS = [100, 99, 98, 97, 96, 95];
+      const PI_LEVELS = [90, 91, 92, 93, 94, 95];
 
       const Z_CRIT = {
-        99: 2.5758,
-        98: 2.3263,
-        97: 2.1701,
-        96: 2.0537,
+        90: 1.6449,
+        91: 1.6954,
+        92: 1.7507,
+        93: 1.8119,
+        94: 1.8808,
         95: 1.9600
       };
 
       const T_TABLES = {
-        99: [
+        90: [
           null,
-          63.6567, 9.9248, 5.8409, 4.6041, 4.0321,
-          3.7074, 3.4995, 3.3554, 3.2498, 3.1693,
-          3.1058, 3.0545, 3.0123, 2.9768, 2.9467,
-          2.9208, 2.8982, 2.8784, 2.8609, 2.8453,
-          2.8314, 2.8188, 2.8073, 2.7969, 2.7874,
-          2.7787, 2.7707, 2.7633, 2.7564, 2.7500
+          6.3138, 2.9200, 2.3534, 2.1318, 2.0150,
+          1.9432, 1.8946, 1.8595, 1.8331, 1.8125,
+          1.7959, 1.7823, 1.7709, 1.7613, 1.7531,
+          1.7459, 1.7396, 1.7341, 1.7291, 1.7247,
+          1.7207, 1.7171, 1.7139, 1.7109, 1.7081,
+          1.7056, 1.7033, 1.7011, 1.6991, 1.6973
         ],
-        98: [
+        91: [
           null,
-          31.8205, 6.9646, 4.5407, 3.7469, 3.3649,
-          3.1427, 2.9980, 2.8965, 2.8214, 2.7638,
-          2.7181, 2.6810, 2.6503, 2.6245, 2.6025,
-          2.5835, 2.5669, 2.5524, 2.5395, 2.5280,
-          2.5176, 2.5083, 2.4999, 2.4922, 2.4851,
-          2.4786, 2.4727, 2.4671, 2.4620, 2.4573
+          7.0264, 3.1040, 2.4708, 2.2261, 2.0978,
+          2.0192, 1.9662, 1.9280, 1.8992, 1.8768,
+          1.8588, 1.8440, 1.8317, 1.8213, 1.8123,
+          1.8046, 1.7978, 1.7918, 1.7864, 1.7816,
+          1.7773, 1.7734, 1.7699, 1.7667, 1.7637,
+          1.7610, 1.7585, 1.7561, 1.7540, 1.7520
         ],
-        97: [
+        92: [
           null,
-          21.2049, 5.6428, 3.8960, 3.2976, 3.0029,
-          2.8289, 2.7146, 2.6338, 2.5738, 2.5275,
-          2.4907, 2.4607, 2.4358, 2.4149, 2.3970,
-          2.3815, 2.3681, 2.3562, 2.3456, 2.3362,
-          2.3278, 2.3202, 2.3132, 2.3069, 2.3011,
-          2.2958, 2.2909, 2.2864, 2.2822, 2.2783
+          7.9158, 3.3198, 2.6054, 2.3329, 2.1910,
+          2.1043, 2.0460, 2.0042, 1.9727, 1.9481,
+          1.9284, 1.9123, 1.8989, 1.8875, 1.8777,
+          1.8693, 1.8619, 1.8553, 1.8495, 1.8443,
+          1.8397, 1.8354, 1.8316, 1.8281, 1.8248,
+          1.8219, 1.8191, 1.8166, 1.8142, 1.8120
         ],
-        96: [
+        93: [
           null,
-          15.8945, 4.8487, 3.4819, 2.9985, 2.7565,
-          2.6122, 2.5168, 2.4490, 2.3984, 2.3593,
-          2.3281, 2.3027, 2.2816, 2.2638, 2.2485,
-          2.2354, 2.2238, 2.2137, 2.2047, 2.1967,
-          2.1894, 2.1829, 2.1770, 2.1715, 2.1666,
-          2.1620, 2.1578, 2.1539, 2.1503, 2.1470
+          9.0579, 3.5782, 2.7626, 2.4559, 2.2974,
+          2.2011, 2.1365, 2.0902, 2.0554, 2.0283,
+          2.0067, 1.9889, 1.9742, 1.9617, 1.9509,
+          1.9417, 1.9335, 1.9264, 1.9200, 1.9143,
+          1.9092, 1.9045, 1.9003, 1.8965, 1.8929,
+          1.8897, 1.8867, 1.8839, 1.8813, 1.8789
+        ],
+        94: [
+          null,
+          10.5789, 3.8964, 2.9505, 2.6008, 2.4216,
+          2.3133, 2.2409, 2.1892, 2.1504, 2.1202,
+          2.0961, 2.0764, 2.0600, 2.0462, 2.0343,
+          2.0240, 2.0150, 2.0071, 2.0000, 1.9937,
+          1.9880, 1.9829, 1.9782, 1.9740, 1.9701,
+          1.9665, 1.9632, 1.9601, 1.9573, 1.9546
         ],
         95: [
           null,
@@ -1695,7 +1699,6 @@
       function getTCritical(df, level) {
         const lvl = level === undefined ? 95 : level;
         if (df <= 0 || !Number.isFinite(df)) return NaN;
-        if (lvl === 100) return Infinity;
         const table = T_TABLES[lvl];
         if (df <= 30 && table) return table[df];
         if (lvl === 95) return 1.96 + 2.4 / df;
@@ -1815,31 +1818,6 @@
       function predictWithModel(model, x0, level) {
         const lvl = level === undefined ? 95 : level;
         const yHat = model.fit.a + model.fit.b * x0;
-
-        if (lvl === 100) {
-          if (model.type === 'logit') {
-            return {
-              level: 100,
-              point: invLogitPercent(yHat),
-              low: 0,
-              high: 100,
-              isFullDomain: true,
-              clampedPoint: false,
-              clampedInterval: false
-            };
-          }
-          const pRes = clampPercent(yHat);
-          return {
-            level: 100,
-            point: pRes.value,
-            low: 0,
-            high: 100,
-            isFullDomain: true,
-            clampedPoint: pRes.clamped,
-            clampedInterval: false
-          };
-        }
-
         const t = getTCritical(model.fit.df, lvl);
         const seFactor = Math.sqrt(1 + 1 / model.fit.n + Math.pow(x0 - model.fit.meanX, 2) / model.fit.sxx);
         const margin = t * model.fit.s * seFactor;
@@ -1853,7 +1831,6 @@
             point,
             low,
             high,
-            isFullDomain: false,
             clampedPoint: false,
             clampedInterval: false
           };
@@ -1867,7 +1844,6 @@
           point: pRes.value,
           low: lRes.value,
           high: hRes.value,
-          isFullDomain: false,
           clampedPoint: pRes.clamped,
           clampedInterval: lRes.clamped || hRes.clamped
         };
@@ -1880,7 +1856,6 @@
             level: pr.level,
             low: pr.low,
             high: pr.high,
-            isFullDomain: pr.isFullDomain,
             clampedInterval: pr.clampedInterval
           };
         });
@@ -2338,13 +2313,6 @@
             rangeSpan.textContent = '-';
           }
           wrap.appendChild(rangeSpan);
-
-          if (entry && entry.isFullDomain) {
-            const note = document.createElement('span');
-            note.className = 'pi-note';
-            note.textContent = '전체 범위 (t → ∞)';
-            wrap.appendChild(note);
-          }
 
           li.appendChild(wrap);
           list.appendChild(li);
