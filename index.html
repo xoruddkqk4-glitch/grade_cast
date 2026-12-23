@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade_Cast — 수능 영어 1등급 비율 예측</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-elevated: #ffffff;
+      --border: #dfe5ef;
+      --border-strong: #c3cede;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #3b5bdb;
+      --primary-hover: #2f49b8;
+      --primary-soft: #edf2ff;
+      --primary-border: #bac8ff;
+      --success: #0f766e;
+      --success-bg: #e6f7f4;
+      --success-border: #99e2d8;
+      --warning: #b45309;
+      --warning-bg: #fef7e6;
+      --warning-border: #f5d08a;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #f5b5b5;
+      --virtual: #6d28d9;
+      --virtual-bg: #f3e8ff;
+      --virtual-border: #d8b4fe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --chart-grid: #e6ecf5;
+      --chart-axis: #94a3b8;
+      --chart-text: #475569;
+      --chart-band: rgba(59, 91, 219, 0.14);
+      --chart-band-stroke: rgba(59, 91, 219, 0.35);
+      --chart-line: #3b5bdb;
+      --chart-dot: #0f172a;
+      --chart-dot-stroke: #ffffff;
+      --chart-pred: #e11d48;
+      --chart-pred-halo: rgba(225, 29, 72, 0.18);
+      --chart-callout-bg: rgba(255, 255, 255, 0.94);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #162033;
+      --surface-elevated: #1b263b;
+      --border: #263449;
+      --border-strong: #394b66;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #748ffc;
+      --primary-hover: #91a7ff;
+      --primary-soft: rgba(116, 143, 252, 0.14);
+      --primary-border: rgba(116, 143, 252, 0.42);
+      --success: #5eead4;
+      --success-bg: rgba(20, 184, 166, 0.14);
+      --success-border: rgba(94, 234, 212, 0.35);
+      --warning: #fcd34d;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(252, 211, 77, 0.35);
+      --danger: #fca5a5;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-border: rgba(252, 165, 165, 0.38);
+      --virtual: #d8b4fe;
+      --virtual-bg: rgba(139, 92, 246, 0.18);
+      --virtual-border: rgba(216, 180, 254, 0.4);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --chart-grid: #1f2d42;
+      --chart-axis: #64748b;
+      --chart-text: #cbd5e1;
+      --chart-band: rgba(116, 143, 252, 0.22);
+      --chart-band-stroke: rgba(116, 143, 252, 0.48);
+      --chart-line: #8fa6ff;
+      --chart-dot: #f1f5f9;
+      --chart-dot-stroke: #111827;
+      --chart-pred: #fb7185;
+      --chart-pred-halo: rgba(251, 113, 133, 0.25);
+      --chart-callout-bg: rgba(17, 24, 39, 0.94);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      color: var(--primary);
+    }
+
+    .brand-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--primary-border);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #0b1120;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-danger-ghost:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .btn-danger-solid {
+      color: #0b1120;
+    }
+
+    /* Banners */
+    .banners {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .banner-virtual {
+      background: var(--virtual-bg);
+      border-color: var(--virtual-border);
+      color: var(--virtual);
+    }
+
+    .banner-info {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .banner-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .banner-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .banner-error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .banner-close {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      opacity: 0.8;
+    }
+
+    .banner-close:hover {
+      opacity: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .badge-virtual {
+      background: var(--virtual-bg);
+      border: 1px solid var(--virtual-border);
+      color: var(--virtual);
+    }
+
+    .badge-neutral {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Prediction Controls */
+    .controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--surface);
+    }
+
+    .input-lg {
+      height: 44px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      gap: 2px;
+    }
+
+    .segmented input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .segmented input[type="radio"]:checked + label {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .segmented input[type="radio"]:focus-visible + label {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    /* Hero Output */
+    .hero-result {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      margin-bottom: 14px;
+    }
+
+    .hero-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hero-caption {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hero-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-pi {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: right;
+    }
+
+    .hero-pi-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clamp-note {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--warning);
+      margin-top: 2px;
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      min-width: 0;
+    }
+
+    .metric-box.span-2 {
+      grid-column: span 2;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .metric-value.equation {
+      font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.92rem;
+    }
+
+    .metric-highlight {
+      color: var(--success);
+    }
+
+    /* Warnings */
+    .warnings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .warning-item {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--warning-border);
+      background: var(--warning-bg);
+      color: var(--warning);
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .warning-item.info {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Chart */
+    .chart-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--chart-dot);
+    }
+
+    .swatch-line {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--chart-line);
+    }
+
+    .swatch-band {
+      width: 14px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--chart-band);
+      border: 1px solid var(--chart-band-stroke);
+    }
+
+    .swatch-pred {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--chart-pred);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.84rem;
+    }
+
+    thead th {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.row-excluded {
+      background: var(--surface-subtle);
+      opacity: 0.72;
+    }
+
+    tbody tr.row-duplicate .cell-input[data-field="name"] {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .col-use { width: 42px; text-align: center; }
+    .col-name { width: 34%; }
+    .col-avg { width: 22%; }
+    .col-g1 { width: 22%; }
+    .col-del { width: 52px; text-align: center; }
+
+    .cell-check-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+    }
+
+    .cell-check {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .cell-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .cell-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .cell-input.is-invalid {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .cell-msg {
+      margin-top: 2px;
+      font-size: 0.69rem;
+      line-height: 1.25;
+      text-align: center;
+      color: var(--danger);
+      font-weight: 600;
+      min-height: 0;
+    }
+
+    .cell-msg.is-warn {
+      color: var(--warning);
+    }
+
+    .empty-row td {
+      padding: 24px 12px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .table-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Paste Area */
+    .paste-area {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .paste-area:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--surface);
+    }
+
+    .paste-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .paste-help {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+
+    .paste-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .paste-status.has-error {
+      color: var(--warning);
+    }
+
+    .paste-status.is-ok {
+      color: var(--success);
+    }
+
+    /* Privacy Footer */
+    .footer-note {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        padding: 12px 10px 28px;
+      }
+
+      .card {
+        padding: 12px;
+      }
+
+      .topbar {
+        gap: 10px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+      }
+
+      .brand h1 {
+        font-size: 1.25rem;
+      }
+
+      .brand-sub {
+        font-size: 0.82rem;
+      }
+
+      .actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .btn {
+        height: 35px;
+        padding: 0 8px;
+        font-size: 0.8rem;
+      }
+
+      .controls-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .segmented {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .segmented label {
+        padding: 0 6px;
+        font-size: 0.82rem;
+      }
+
+      .hero-result {
+        padding: 12px;
+      }
+
+      .hero-value {
+        font-size: 1.75rem;
+      }
+
+      .hero-pi {
+        text-align: left;
+      }
+
+      .metrics-grid {
+        gap: 7px;
+      }
+
+      .metric-box {
+        padding: 8px 10px;
+      }
+
+      .metric-value {
+        font-size: 0.88rem;
+      }
+
+      .metric-value.equation {
+        font-size: 0.82rem;
+      }
+
+      table {
+        font-size: 0.76rem;
+      }
+
+      thead th {
+        font-size: 0.69rem;
+        padding: 7px 2px;
+      }
+
+      tbody td {
+        padding: 5px 2px;
+      }
+
+      .col-use { width: 32px; }
+      .col-name { width: 34%; }
+      .col-avg { width: 21%; }
+      .col-g1 { width: 21%; }
+      .col-del { width: 42px; }
+
+      .cell-input {
+        height: 30px;
+        padding: 0 3px;
+        font-size: 0.76rem;
+      }
+
+      .btn-danger-ghost {
+        padding: 0 4px;
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1><span class="brand-mark">Grade</span>_Cast</h1>
+        <span class="brand-sub">수능 영어 1등급 비율 예측</span>
+        <span id="headerVirtualBadge" class="badge badge-virtual hidden">가상 데이터</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="btnSample">예시 넣기</button>
+        <button type="button" class="btn" id="btnLoad">파일 불러오기</button>
+        <button type="button" class="btn btn-primary" id="btnSave">JSON으로 저장</button>
+        <button type="button" class="btn btn-ghost" id="btnTheme" aria-label="테마 전환">다크 모드</button>
+        <input type="file" id="fileInput" accept=".json,application/json" class="hidden" aria-hidden="true">
+      </div>
+    </header>
+
+    <div class="banners">
+      <div id="virtualBanner" class="banner banner-virtual hidden" role="status">
+        <span>가상 데이터 — 검증용 예시 데이터가 표시되고 있습니다. 실제 예측 시 본인 데이터로 교체하세요.</span>
+      </div>
+      <div id="feedbackBanner" class="banner hidden" role="status" aria-live="polite">
+        <span id="feedbackText"></span>
+        <button type="button" class="banner-close" id="btnCloseFeedback" aria-label="알림 닫기">×</button>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <section class="stack" aria-label="예측 및 회귀 분석 결과">
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">예측 결과</h2>
+            <span id="dirtyBadge" class="badge badge-neutral">저장됨</span>
+          </div>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="predictInput" class="field-label">새 시험 평균 점수 (0~100)</label>
+              <input id="predictInput" type="number" class="input input-lg" min="0" max="100" step="0.1" inputmode="decimal" placeholder="예: 65">
+            </div>
+            <div class="field">
+              <span class="field-label">모형 선택</span>
+              <div class="segmented" role="radiogroup" aria-label="회귀 모형 선택">
+                <input type="radio" name="modelMode" id="modeAuto" value="auto" checked>
+                <label for="modeAuto">자동</label>
+                <input type="radio" name="modelMode" id="modeLinear" value="linear">
+                <label for="modeLinear">선형</label>
+                <input type="radio" name="modelMode" id="modeLogit" value="logit">
+                <label for="modeLogit">로짓</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-result" aria-live="polite">
+            <div class="hero-main">
+              <span class="hero-caption">예상 1등급 비율</span>
+              <span id="predValue" class="hero-value">-</span>
+              <span id="clampNote" class="clamp-note hidden"></span>
+            </div>
+            <div class="hero-pi">
+              <span class="hero-caption">95% 예측구간</span>
+              <span id="predInterval" class="hero-pi-value">-</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">적용 모형</div>
+              <div id="metricModel" class="metric-value">-</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">유효 데이터 수</div>
+              <div id="metricCount" class="metric-value">0개</div>
+            </div>
+            <div class="metric-box span-2">
+              <div class="metric-label">회귀방정식</div>
+              <div id="metricEq" class="metric-value equation">-</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">결정계수 (R²)</div>
+              <div id="metricR2" class="metric-value">-</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">잔차 표준오차 (s)</div>
+              <div id="metricSe" class="metric-value">-</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">LOOCV RMSE (선형)</div>
+              <div id="metricLoocvLin" class="metric-value">-</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">LOOCV RMSE (로짓)</div>
+              <div id="metricLoocvLog" class="metric-value">-</div>
+            </div>
+          </div>
+
+          <div id="warningsList" class="warnings-list" role="region" aria-label="분석 주의 및 제외 안내"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">회귀 그래프</h2>
+            <span id="chartSubtitle" class="card-meta">평균 점수 대비 1등급 비율(%)</span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="regressionSvg" class="chart-svg" viewBox="0 0 640 380" role="img" aria-label="평균 점수와 1등급 비율 산점도, 회귀선, 95% 예측구간 그래프"></svg>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span class="legend-item"><span class="swatch-dot"></span>실제 데이터</span>
+            <span class="legend-item"><span class="swatch-line"></span>회귀선/곡선</span>
+            <span class="legend-item"><span class="swatch-band"></span>95% 예측구간</span>
+            <span class="legend-item"><span class="swatch-pred"></span>예측점</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="stack" aria-label="시험 데이터 입력 및 관리">
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">시험 데이터</h2>
+            <button type="button" class="btn btn-sm" id="btnAddRow">+ 행 추가</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-use">사용</th>
+                  <th class="col-name">시험(연도-월)</th>
+                  <th class="col-avg">평균 점수</th>
+                  <th class="col-g1">1등급 비율(%)</th>
+                  <th class="col-del">삭제</th>
+                </tr>
+              </thead>
+              <tbody id="examTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="tableSummary">전체 0행 · 유효 0행</span>
+            <span>예: 2026-9, 202609, 2026.9, 2026년 9월 → 2026-09</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">엑셀 3열 붙여넣기</h2>
+            <span class="card-meta">시험 · 평균 · 비율</span>
+          </div>
+          <p class="paste-help">엑셀/스프레드시트에서 3열(시험, 평균, 1등급 비율)을 복사해 붙여넣으세요. 실패한 줄은 입력창에 남습니다.</p>
+          <textarea id="pasteInput" class="paste-area" placeholder="예시:&#10;2026-06&#9;68.5&#9;8.2&#10;2026년 9월&#9;64.0&#9;6.4%"></textarea>
+          <div class="paste-actions">
+            <span id="pasteStatus" class="paste-status"></span>
+            <div class="actions" style="width: auto; display: flex;">
+              <button type="button" class="btn btn-sm btn-ghost" id="btnClearPaste">비우기</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnApplyPaste">표에 추가</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      모든 계산은 브라우저 안에서만 수행되며 서버 전송이나 브라우저 저장소 기록을 남기지 않습니다. 작업 내용은 "JSON으로 저장" 버튼으로 보관하세요.
+    </footer>
+  </div>
+
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-dialog">
+      <h3 id="confirmTitle" class="modal-title">덮어쓰기 확인</h3>
+      <p id="confirmMessage" class="modal-body">저장하지 않은 데이터가 있습니다. 현재 데이터를 덮어쓸까요?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnConfirmCancel">취소</button>
+        <button type="button" class="btn btn-danger-solid" id="btnConfirmOk">덮어쓰기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      const T_TABLE = [
+        null,
+        12.7062, 4.3027, 3.1824, 2.7764, 2.5706,
+        2.4469, 2.3646, 2.3060, 2.2622, 2.2281,
+        2.2010, 2.1788, 2.1604, 2.1448, 2.1314,
+        2.1199, 2.1098, 2.1009, 2.0930, 2.0860,
+        2.0796, 2.0739, 2.0687, 2.0639, 2.0595,
+        2.0555, 2.0518, 2.0484, 2.0452, 2.0423
+      ];
+
+      const SAMPLE_EXAMS = [
+        { name: '2001-03', average: 55, grade1: 3.4, use: true },
+        { name: '2001-06', average: 59, grade1: 4.6, use: true },
+        { name: '2001-09', average: 62, grade1: 6.1, use: true },
+        { name: '2001-11', average: 64, grade1: 6.5, use: true },
+        { name: '2002-03', average: 67, grade1: 8.9, use: true },
+        { name: '2002-06', average: 70, grade1: 11.2, use: true },
+        { name: '2002-09', average: 73, grade1: 15, use: true }
+      ];
+
+      let nextRowId = 1;
+      const state = {
+        rows: [],
+        modelMode: 'auto',
+        predictRaw: '',
+        isDirty: false,
+        isVirtualData: false,
+        theme: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light',
+        pendingConfirm: null
+      };
+
+      const el = {
+        btnSample: document.getElementById('btnSample'),
+        btnLoad: document.getElementById('btnLoad'),
+        btnSave: document.getElementById('btnSave'),
+        btnTheme: document.getElementById('btnTheme'),
+        fileInput: document.getElementById('fileInput'),
+        headerVirtualBadge: document.getElementById('headerVirtualBadge'),
+        virtualBanner: document.getElementById('virtualBanner'),
+        feedbackBanner: document.getElementById('feedbackBanner'),
+        feedbackText: document.getElementById('feedbackText'),
+        btnCloseFeedback: document.getElementById('btnCloseFeedback'),
+        dirtyBadge: document.getElementById('dirtyBadge'),
+        predictInput: document.getElementById('predictInput'),
+        modeRadios: document.querySelectorAll('input[name="modelMode"]'),
+        predValue: document.getElementById('predValue'),
+        predInterval: document.getElementById('predInterval'),
+        clampNote: document.getElementById('clampNote'),
+        metricModel: document.getElementById('metricModel'),
+        metricCount: document.getElementById('metricCount'),
+        metricEq: document.getElementById('metricEq'),
+        metricR2: document.getElementById('metricR2'),
+        metricSe: document.getElementById('metricSe'),
+        metricLoocvLin: document.getElementById('metricLoocvLin'),
+        metricLoocvLog: document.getElementById('metricLoocvLog'),
+        warningsList: document.getElementById('warningsList'),
+        chartSubtitle: document.getElementById('chartSubtitle'),
+        svg: document.getElementById('regressionSvg'),
+        btnAddRow: document.getElementById('btnAddRow'),
+        tbody: document.getElementById('examTableBody'),
+        tableSummary: document.getElementById('tableSummary'),
+        pasteInput: document.getElementById('pasteInput'),
+        pasteStatus: document.getElementById('pasteStatus'),
+        btnClearPaste: document.getElementById('btnClearPaste'),
+        btnApplyPaste: document.getElementById('btnApplyPaste'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        btnConfirmCancel: document.getElementById('btnConfirmCancel'),
+        btnConfirmOk: document.getElementById('btnConfirmOk')
+      };
+
+      function createRow(name, average, grade1, use) {
+        return {
+          id: nextRowId++,
+          name: name == null ? '' : String(name),
+          average: average == null ? '' : String(average),
+          grade1: grade1 == null ? '' : String(grade1),
+          use: typeof use === 'boolean' ? use : true
+        };
+      }
+
+      function normalizeExamName(raw) {
+        const trimmed = String(raw == null ? '' : raw).trim();
+        if (!trimmed) return { empty: true, ok: true, value: '' };
+
+        let yearStr = null;
+        let monthStr = null;
+        let match = trimmed.match(/^(\d{4})\s*(?:[-./년]\s*)(\d{1,2})\s*월?$/);
+        if (match) {
+          yearStr = match[1];
+          monthStr = match[2];
+        } else {
+          match = trimmed.match(/^(\d{4})(\d{2})$/);
+          if (match) {
+            yearStr = match[1];
+            monthStr = match[2];
+          }
+        }
+
+        if (!yearStr || !monthStr) {
+          return { empty: false, ok: false, value: trimmed };
+        }
+
+        const month = Number(monthStr);
+        if (!Number.isInteger(month) || month < 1 || month > 12) {
+          return { empty: false, ok: false, value: trimmed };
+        }
+
+        return {
+          empty: false,
+          ok: true,
+          value: yearStr + '-' + String(month).padStart(2, '0')
+        };
+      }
+
+      function parseNumberField(raw) {
+        const trimmed = String(raw == null ? '' : raw).trim();
+        if (trimmed === '') return { empty: true, ok: false, value: NaN };
+        const num = Number(trimmed);
+        if (!Number.isFinite(num)) return { empty: false, ok: false, value: NaN };
+        return { empty: false, ok: true, value: num };
+      }
+
+      function validateRow(row) {
+        const nameRes = normalizeExamName(row.name);
+        const avgRes = parseNumberField(row.average);
+        const g1Res = parseNumberField(row.grade1);
+
+        const avgValid = avgRes.ok && avgRes.value >= 0 && avgRes.value <= 100;
+        const g1Valid = g1Res.ok && g1Res.value > 0 && g1Res.value < 100;
+
+        let avgError = '';
+        if (!avgRes.empty && !avgValid) avgError = '0~100 범위';
+
+        let g1Error = '';
+        if (!g1Res.empty && !g1Valid) g1Error = '0초과~100미만';
+
+        let nameError = '';
+        if (!nameRes.empty && !nameRes.ok) nameError = 'YYYY-MM 오류';
+
+        const hasDataError = !avgValid || !g1Valid;
+        const isIncluded = row.use && avgValid && g1Valid;
+
+        return {
+          nameRes,
+          nameError,
+          avgRes,
+          avgValid,
+          avgError,
+          g1Res,
+          g1Valid,
+          g1Error,
+          hasDataError,
+          isIncluded
+        };
+      }
+
+      function getTCritical(df) {
+        if (df <= 0 || !Number.isFinite(df)) return NaN;
+        if (df <= 30) return T_TABLE[df];
+        return 1.96 + 2.4 / df;
+      }
+
+      function fitOLS(xs, ys) {
+        const n = xs.length;
+        if (n < 2) return null;
+
+        let sumX = 0;
+        let sumY = 0;
+        for (let i = 0; i < n; i++) {
+          sumX += xs[i];
+          sumY += ys[i];
+        }
+        const meanX = sumX / n;
+        const meanY = sumY / n;
+
+        let sxx = 0;
+        let sxy = 0;
+        for (let i = 0; i < n; i++) {
+          const dx = xs[i] - meanX;
+          sxx += dx * dx;
+          sxy += dx * (ys[i] - meanY);
+        }
+
+        if (sxx <= 1e-12) return null;
+
+        const b = sxy / sxx;
+        const a = meanY - b * meanX;
+
+        let sse = 0;
+        for (let i = 0; i < n; i++) {
+          const err = ys[i] - (a + b * xs[i]);
+          sse += err * err;
+        }
+
+        const df = n - 2;
+        const s = df > 0 ? Math.sqrt(sse / df) : NaN;
+        return { n, df, meanX, meanY, sxx, a, b, sse, s };
+      }
+
+      function invLogitPercent(z) {
+        if (z >= 0) {
+          const ez = Math.exp(-z);
+          return 100 / (1 + ez);
+        }
+        const ez = Math.exp(z);
+        return (100 * ez) / (1 + ez);
+      }
+
+      function clampPercent(p) {
+        if (p < 0) return { value: 0, clamped: true };
+        if (p > 100) return { value: 100, clamped: true };
+        return { value: p, clamped: false };
+      }
+
+      function computeR2Percent(actualP, predictedP) {
+        const n = actualP.length;
+        if (n === 0) return NaN;
+        let meanP = 0;
+        for (let i = 0; i < n; i++) meanP += actualP[i];
+        meanP /= n;
+
+        let sst = 0;
+        let sse = 0;
+        for (let i = 0; i < n; i++) {
+          const dp = actualP[i] - meanP;
+          sst += dp * dp;
+          const err = actualP[i] - predictedP[i];
+          sse += err * err;
+        }
+        if (sst <= 1e-12) return NaN;
+        return 1 - sse / sst;
+      }
+
+      function computeLOOCV(xs, ps, type) {
+        const n = xs.length;
+        if (n < 3) return null;
+
+        const zs = type === 'logit' ? ps.map(p => Math.log(p / (100 - p))) : null;
+        let sumSqErr = 0;
+
+        for (let i = 0; i < n; i++) {
+          const tx = [];
+          const ty = [];
+          for (let j = 0; j < n; j++) {
+            if (j === i) continue;
+            tx.push(xs[j]);
+            ty.push(type === 'logit' ? zs[j] : ps[j]);
+          }
+          const foldFit = fitOLS(tx, ty);
+          if (!foldFit) return null;
+
+          const yHat = foldFit.a + foldFit.b * xs[i];
+          const pHat = type === 'logit' ? invLogitPercent(yHat) : clampPercent(yHat).value;
+          const diff = ps[i] - pHat;
+          sumSqErr += diff * diff;
+        }
+
+        return Math.sqrt(sumSqErr / n);
+      }
+
+      function formatEquation(lhs, a, b) {
+        const bStr = (Math.abs(Math.round(b * 10000) / 10000) === 0 ? 0 : b).toFixed(4);
+        const roundedA = Math.round(a * 10000) / 10000;
+        const sign = roundedA < 0 ? '-' : '+';
+        const absA = Math.abs(roundedA).toFixed(4);
+        return lhs + ' = ' + bStr + 'x ' + sign + ' ' + absA;
+      }
+
+      function predictWithModel(model, x0) {
+        const t = getTCritical(model.fit.df);
+        const seFactor = Math.sqrt(1 + 1 / model.fit.n + Math.pow(x0 - model.fit.meanX, 2) / model.fit.sxx);
+        const margin = t * model.fit.s * seFactor;
+        const yHat = model.fit.a + model.fit.b * x0;
+
+        if (model.type === 'logit') {
+          const point = invLogitPercent(yHat);
+          const low = invLogitPercent(yHat - margin);
+          const high = invLogitPercent(yHat + margin);
+          return {
+            point,
+            low,
+            high,
+            clampedPoint: false,
+            clampedInterval: false
+          };
+        }
+
+        const pRes = clampPercent(yHat);
+        const lRes = clampPercent(yHat - margin);
+        const hRes = clampPercent(yHat + margin);
+        return {
+          point: pRes.value,
+          low: lRes.value,
+          high: hRes.value,
+          clampedPoint: pRes.clamped,
+          clampedInterval: lRes.clamped || hRes.clamped
+        };
+      }
+
+      function analyzeData() {
+        const validRows = [];
+        const nameCounts = new Map();
+        const validations = new Map();
+        let excludedInvalid = 0;
+        let excludedUnchecked = 0;
+
+        for (let i = 0; i < state.rows.length; i++) {
+          const row = state.rows[i];
+          const v = validateRow(row);
+          validations.set(row.id, v);
+
+          if (v.nameRes.ok && !v.nameRes.empty) {
+            nameCounts.set(v.nameRes.value, (nameCounts.get(v.nameRes.value) || 0) + 1);
+          }
+
+          if (!row.use) {
+            excludedUnchecked++;
+          } else if (!v.isIncluded) {
+            excludedInvalid++;
+          } else {
+            validRows.push({
+              name: v.nameRes.ok && !v.nameRes.empty ? v.nameRes.value : '(이름 없음)',
+              x: v.avgRes.value,
+              p: v.g1Res.value
+            });
+          }
+        }
+
+        const duplicates = [];
+        nameCounts.forEach((count, key) => {
+          if (count > 1) duplicates.push(key);
+        });
+        duplicates.sort();
+
+        const xs = validRows.map(d => d.x);
+        const ps = validRows.map(d => d.p);
+        const zs = ps.map(p => Math.log(p / (100 - p)));
+
+        const base = {
+          validations,
+          duplicates,
+          nameCounts,
+          validRows,
+          excludedInvalid,
+          excludedUnchecked,
+          canFit: false,
+          reason: '',
+          linear: null,
+          logit: null,
+          autoSelected: null,
+          activeModel: null,
+          prediction: null,
+          x0: NaN,
+          minX: NaN,
+          maxX: NaN
+        };
+
+        if (validRows.length < 3) {
+          base.reason = '유효 데이터가 3개 이상 필요합니다. (현재 ' + validRows.length + '개)';
+          return base;
+        }
+
+        const linFit = fitOLS(xs, ps);
+        const logFit = fitOLS(xs, zs);
+
+        if (!linFit || !logFit) {
+          base.reason = '유효 데이터의 평균 점수가 모두 같아 회귀식을 계산할 수 없습니다.';
+          return base;
+        }
+
+        const linPreds = xs.map(x => clampPercent(linFit.a + linFit.b * x).value);
+        const logPreds = xs.map(x => invLogitPercent(logFit.a + logFit.b * x));
+
+        const linear = {
+          type: 'linear',
+          label: '선형',
+          fit: linFit,
+          equation: formatEquation('p', linFit.a, linFit.b),
+          r2: computeR2Percent(ps, linPreds),
+          loocv: computeLOOCV(xs, ps, 'linear')
+        };
+
+        const logit = {
+          type: 'logit',
+          label: '로짓',
+          fit: logFit,
+          equation: formatEquation('z', logFit.a, logFit.b),
+          r2: computeR2Percent(ps, logPreds),
+          loocv: computeLOOCV(xs, ps, 'logit')
+        };
+
+        let autoSelected = 'logit';
+        if (linear.loocv !== null && logit.loocv !== null) {
+          autoSelected = logit.loocv <= linear.loocv ? 'logit' : 'linear';
+        } else if (linear.loocv !== null) {
+          autoSelected = 'linear';
+        } else if (logit.loocv !== null) {
+          autoSelected = 'logit';
+        } else if (Number.isFinite(linear.r2) && Number.isFinite(logit.r2)) {
+          autoSelected = logit.r2 >= linear.r2 ? 'logit' : 'linear';
+        }
+
+        const activeKey = state.modelMode === 'auto' ? autoSelected : state.modelMode;
+        const activeModel = activeKey === 'logit' ? logit : linear;
+
+        const minX = Math.min.apply(null, xs);
+        const maxX = Math.max.apply(null, xs);
+
+        const predRes = parseNumberField(state.predictRaw);
+        const hasX0 = predRes.ok && predRes.value >= 0 && predRes.value <= 100;
+        const x0 = hasX0 ? predRes.value : NaN;
+        const prediction = hasX0 ? predictWithModel(activeModel, x0) : null;
+
+        base.canFit = true;
+        base.linear = linear;
+        base.logit = logit;
+        base.autoSelected = autoSelected;
+        base.activeModel = activeModel;
+        base.minX = minX;
+        base.maxX = maxX;
+        base.x0 = x0;
+        base.prediction = prediction;
+
+        return base;
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'dark' ? '라이트 모드' : '다크 모드';
+      }
+
+      function showFeedback(message, kind) {
+        el.feedbackText.textContent = message;
+        el.feedbackBanner.className = 'banner banner-' + (kind || 'info');
+      }
+
+      function hideFeedback() {
+        el.feedbackBanner.className = 'banner hidden';
+        el.feedbackText.textContent = '';
+      }
+
+      function setDirty(dirty) {
+        state.isDirty = dirty;
+        if (state.rows.length === 0 && !dirty) {
+          el.dirtyBadge.textContent = '비어 있음';
+        } else {
+          el.dirtyBadge.textContent = dirty ? '미저장' : '저장됨';
+        }
+      }
+
+      function updateVirtualUI() {
+        el.headerVirtualBadge.classList.toggle('hidden', !state.isVirtualData);
+        el.virtualBanner.classList.toggle('hidden', !state.isVirtualData);
+      }
+
+      function openConfirm(message, onConfirm) {
+        el.confirmMessage.textContent = message;
+        state.pendingConfirm = onConfirm;
+        el.confirmModal.classList.remove('hidden');
+        el.btnConfirmOk.focus();
+      }
+
+      function closeConfirm() {
+        state.pendingConfirm = null;
+        el.confirmModal.classList.add('hidden');
+      }
+
+      function maybeConfirmOverwrite(message, action) {
+        if (state.isDirty && state.rows.length > 0) {
+          openConfirm(message, action);
+        } else {
+          action();
+        }
+      }
+
+      function renderTable(analysis, focusRowId) {
+        while (el.tbody.firstChild) {
+          el.tbody.removeChild(el.tbody.firstChild);
+        }
+
+        if (state.rows.length === 0) {
+          const tr = document.createElement('tr');
+          tr.className = 'empty-row';
+          const td = document.createElement('td');
+          td.colSpan = 5;
+          td.textContent = '데이터가 없습니다. "+ 행 추가", "예시 넣기", 또는 "파일 불러오기"로 데이터를 입력하세요.';
+          tr.appendChild(td);
+          el.tbody.appendChild(tr);
+        } else {
+          for (let i = 0; i < state.rows.length; i++) {
+            const row = state.rows[i];
+            const v = analysis.validations.get(row.id);
+            const isDup = v.nameRes.ok && !v.nameRes.empty && (analysis.nameCounts.get(v.nameRes.value) || 0) > 1;
+
+            const tr = document.createElement('tr');
+            tr.dataset.rowId = String(row.id);
+            if (!v.isIncluded) tr.classList.add('row-excluded');
+            if (isDup) tr.classList.add('row-duplicate');
+
+            // Use checkbox
+            const tdUse = document.createElement('td');
+            const checkWrap = document.createElement('div');
+            checkWrap.className = 'cell-check-wrap';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'cell-check';
+            checkbox.checked = row.use;
+            checkbox.dataset.field = 'use';
+            checkbox.setAttribute('aria-label', (i + 1) + '행 계산 포함');
+            checkWrap.appendChild(checkbox);
+            tdUse.appendChild(checkWrap);
+            tr.appendChild(tdUse);
+
+            // Exam name
+            const tdName = document.createElement('td');
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.className = 'cell-input';
+            nameInput.dataset.field = 'name';
+            nameInput.value = row.name;
+            nameInput.placeholder = '2026-11';
+            nameInput.setAttribute('aria-label', (i + 1) + '행 시험 연도-월');
+            if (v.nameError) nameInput.classList.add('is-invalid');
+            tdName.appendChild(nameInput);
+
+            const nameMsg = document.createElement('div');
+            nameMsg.className = 'cell-msg';
+            if (v.nameError) {
+              nameMsg.textContent = v.nameError;
+            } else if (isDup) {
+              nameMsg.textContent = '중복';
+              nameMsg.classList.add('is-warn');
+            }
+            tdName.appendChild(nameMsg);
+            tr.appendChild(tdName);
+
+            // Average score
+            const tdAvg = document.createElement('td');
+            const avgInput = document.createElement('input');
+            avgInput.type = 'number';
+            avgInput.className = 'cell-input';
+            avgInput.dataset.field = 'average';
+            avgInput.min = '0';
+            avgInput.max = '100';
+            avgInput.step = '0.1';
+            avgInput.inputMode = 'decimal';
+            avgInput.value = row.average;
+            avgInput.placeholder = '0~100';
+            avgInput.setAttribute('aria-label', (i + 1) + '행 평균 점수');
+            if (v.avgError) avgInput.classList.add('is-invalid');
+            tdAvg.appendChild(avgInput);
+
+            const avgMsg = document.createElement('div');
+            avgMsg.className = 'cell-msg';
+            if (v.avgError) avgMsg.textContent = v.avgError;
+            tdAvg.appendChild(avgMsg);
+            tr.appendChild(tdAvg);
+
+            // Grade 1 ratio
+            const tdG1 = document.createElement('td');
+            const g1Input = document.createElement('input');
+            g1Input.type = 'number';
+            g1Input.className = 'cell-input';
+            g1Input.dataset.field = 'grade1';
+            g1Input.min = '0.01';
+            g1Input.max = '99.99';
+            g1Input.step = '0.1';
+            g1Input.inputMode = 'decimal';
+            g1Input.value = row.grade1;
+            g1Input.placeholder = '0~100';
+            g1Input.setAttribute('aria-label', (i + 1) + '행 1등급 비율');
+            if (v.g1Error) g1Input.classList.add('is-invalid');
+            tdG1.appendChild(g1Input);
+
+            const g1Msg = document.createElement('div');
+            g1Msg.className = 'cell-msg';
+            if (v.g1Error) g1Msg.textContent = v.g1Error;
+            tdG1.appendChild(g1Msg);
+            tr.appendChild(tdG1);
+
+            // Delete button
+            const tdDel = document.createElement('td');
+            tdDel.style.textAlign = 'center';
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-danger-ghost';
+            delBtn.dataset.action = 'delete';
+            delBtn.textContent = '삭제';
+            delBtn.setAttribute('aria-label', (i + 1) + '행 삭제');
+            tdDel.appendChild(delBtn);
+            tr.appendChild(tdDel);
+
+            el.tbody.appendChild(tr);
+
+            if (focusRowId && row.id === focusRowId) {
+              nameInput.focus();
+            }
+          }
+        }
+
+        el.tableSummary.textContent = '전체 ' + state.rows.length + '행 · 유효 ' + analysis.validRows.length + '행';
+      }
+
+      function updateRowVisuals(rowId, analysis) {
+        const tr = el.tbody.querySelector('tr[data-row-id="' + rowId + '"]');
+        if (!tr) return;
+
+        // Re-evaluate all rows for duplicate badges without destroying input focus
+        const allTrs = el.tbody.querySelectorAll('tr[data-row-id]');
+        for (let i = 0; i < allTrs.length; i++) {
+          const curTr = allTrs[i];
+          const id = Number(curTr.dataset.rowId);
+          const v = analysis.validations.get(id);
+          if (!v) continue;
+
+          const isDup = v.nameRes.ok && !v.nameRes.empty && (analysis.nameCounts.get(v.nameRes.value) || 0) > 1;
+          curTr.classList.toggle('row-excluded', !v.isIncluded);
+          curTr.classList.toggle('row-duplicate', isDup);
+
+          const tds = curTr.children;
+          if (tds.length < 5) continue;
+
+          const nameInput = tds[1].querySelector('input');
+          const nameMsg = tds[1].querySelector('.cell-msg');
+          nameInput.classList.toggle('is-invalid', Boolean(v.nameError));
+          if (v.nameError) {
+            nameMsg.textContent = v.nameError;
+            nameMsg.className = 'cell-msg';
+          } else if (isDup) {
+            nameMsg.textContent = '중복';
+            nameMsg.className = 'cell-msg is-warn';
+          } else {
+            nameMsg.textContent = '';
+            nameMsg.className = 'cell-msg';
+          }
+
+          const avgInput = tds[2].querySelector('input');
+          const avgMsg = tds[2].querySelector('.cell-msg');
+          avgInput.classList.toggle('is-invalid', Boolean(v.avgError));
+          avgMsg.textContent = v.avgError;
+
+          const g1Input = tds[3].querySelector('input');
+          const g1Msg = tds[3].querySelector('.cell-msg');
+          g1Input.classList.toggle('is-invalid', Boolean(v.g1Error));
+          g1Msg.textContent = v.g1Error;
+        }
+
+        el.tableSummary.textContent = '전체 ' + state.rows.length + '행 · 유효 ' + analysis.validRows.length + '행';
+      }
+
+      function renderMetricsAndWarnings(analysis) {
+        while (el.warningsList.firstChild) {
+          el.warningsList.removeChild(el.warningsList.firstChild);
+        }
+
+        const addWarning = (text, isInfo) => {
+          const item = document.createElement('div');
+          item.className = isInfo ? 'warning-item info' : 'warning-item';
+          item.textContent = text;
+          el.warningsList.appendChild(item);
+        };
+
+        el.metricCount.textContent = analysis.validRows.length + '개';
+
+        if (!analysis.canFit) {
+          el.predValue.textContent = '-';
+          el.predInterval.textContent = '-';
+          el.clampNote.classList.add('hidden');
+          el.clampNote.textContent = '';
+          el.metricModel.textContent = '-';
+          el.metricEq.textContent = '-';
+          el.metricR2.textContent = '-';
+          el.metricSe.textContent = '-';
+          el.metricLoocvLin.textContent = '-';
+          el.metricLoocvLog.textContent = '-';
+          el.chartSubtitle.textContent = '유효 데이터 3개 이상 필요';
+          addWarning(analysis.reason, true);
+        } else {
+          const active = analysis.activeModel;
+          const modeNote = state.modelMode === 'auto' ? ' (자동 선택)' : ' (수동 선택)';
+          el.metricModel.textContent = active.label + modeNote;
+          el.metricEq.textContent = active.equation;
+          el.metricR2.textContent = Number.isFinite(active.r2) ? active.r2.toFixed(3) : '계산 불가';
+          el.metricSe.textContent = Number.isFinite(active.fit.s)
+            ? active.fit.s.toFixed(4) + (active.type === 'logit' ? ' (z)' : ' (%)')
+            : '-';
+
+          const linText = analysis.linear.loocv !== null ? analysis.linear.loocv.toFixed(2) + '%' : '계산 불가';
+          const logText = analysis.logit.loocv !== null ? analysis.logit.loocv.toFixed(2) + '%' : '계산 불가';
+          el.metricLoocvLin.textContent = linText;
+          el.metricLoocvLog.textContent = logText;
+          el.metricLoocvLin.classList.toggle('metric-highlight', active.type === 'linear' && analysis.linear.loocv !== null);
+          el.metricLoocvLog.classList.toggle('metric-highlight', active.type === 'logit' && analysis.logit.loocv !== null);
+
+          el.chartSubtitle.textContent = active.label + ' 모형 · 범위 ' + analysis.minX.toFixed(1) + ' ~ ' + analysis.maxX.toFixed(1) + '점';
+
+          if (analysis.prediction) {
+            el.predValue.textContent = analysis.prediction.point.toFixed(2) + '%';
+            el.predInterval.textContent = analysis.prediction.low.toFixed(2) + '% ~ ' + analysis.prediction.high.toFixed(2) + '%';
+            if (analysis.prediction.clampedPoint || analysis.prediction.clampedInterval) {
+              el.clampNote.textContent = '선형 모형 계산값이 0~100% 범위를 벗어나 제한되었습니다.';
+              el.clampNote.classList.remove('hidden');
+            } else {
+              el.clampNote.classList.add('hidden');
+              el.clampNote.textContent = '';
+            }
+          } else {
+            el.predValue.textContent = '-';
+            el.predInterval.textContent = '-';
+            el.clampNote.classList.add('hidden');
+            el.clampNote.textContent = '';
+            const rawTrim = String(state.predictRaw || '').trim();
+            if (rawTrim !== '') {
+              addWarning('예측할 평균 점수는 0~100 사이의 숫자로 입력하세요.');
+            }
+          }
+
+          if (analysis.validRows.length < 8) {
+            addWarning('주의: 유효 데이터가 ' + analysis.validRows.length + '개(8개 미만)입니다. 표본이 적어 예측 오차가 클 수 있습니다.');
+          }
+          if (Number.isFinite(analysis.x0) && (analysis.x0 < analysis.minX || analysis.x0 > analysis.maxX)) {
+            addWarning(
+              '주의: 입력 평균(' + analysis.x0.toFixed(1) + ')이 기존 데이터 범위(' +
+              analysis.minX.toFixed(1) + ' ~ ' + analysis.maxX.toFixed(1) + ') 밖의 외삽 구간입니다.'
+            );
+          }
+          if (active.fit.b < 0) {
+            addWarning('주의: 회귀 기울기가 음수입니다. 평균 점수와 1등급 비율의 관계를 다시 확인하세요.');
+          }
+        }
+
+        if (analysis.duplicates.length > 0) {
+          addWarning('경고: 같은 시험(연도-월)이 중복되었습니다: ' + analysis.duplicates.join(', '));
+        }
+
+        if (analysis.excludedInvalid > 0 || analysis.excludedUnchecked > 0) {
+          const parts = [];
+          if (analysis.excludedInvalid > 0) {
+            parts.push('빈 값 또는 범위 밖으로 ' + analysis.excludedInvalid + '개 행이 계산에서 제외되었습니다.');
+          }
+          if (analysis.excludedUnchecked > 0) {
+            parts.push('사용 체크 해제: ' + analysis.excludedUnchecked + '개 행.');
+          }
+          addWarning(parts.join(' '), true);
+        }
+      }
+
+      function svgEl(tag, attrs) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          const keys = Object.keys(attrs);
+          for (let i = 0; i < keys.length; i++) {
+            node.setAttribute(keys[i], String(attrs[keys[i]]));
+          }
+        }
+        return node;
+      }
+
+      function niceStep(range, targetTicks) {
+        if (range <= 0 || !Number.isFinite(range)) return 1;
+        const rough = range / targetTicks;
+        const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+        const norm = rough / mag;
+        if (norm <= 1) return 1 * mag;
+        if (norm <= 2) return 2 * mag;
+        if (norm <= 2.5) return 2.5 * mag;
+        if (norm <= 5) return 5 * mag;
+        return 10 * mag;
+      }
+
+      function renderChart(analysis) {
+        const svg = el.svg;
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        const W = 640;
+        const H = 380;
+        const pad = { top: 28, right: 28, bottom: 54, left: 60 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        if (!analysis.canFit) {
+          svg.appendChild(svgEl('rect', {
+            x: pad.left, y: pad.top, width: plotW, height: plotH, rx: 8,
+            fill: 'var(--surface-subtle)', stroke: 'var(--border)', 'stroke-width': 1
+          }));
+          const msg = svgEl('text', {
+            x: pad.left + plotW / 2,
+            y: pad.top + plotH / 2 - 4,
+            'text-anchor': 'middle',
+            fill: 'var(--text-muted)',
+            'font-size': 14,
+            'font-weight': 600
+          });
+          msg.textContent = analysis.reason || '유효한 데이터를 3개 이상 입력하면 그래프가 표시됩니다.';
+          svg.appendChild(msg);
+
+          const xTitle = svgEl('text', {
+            x: pad.left + plotW / 2, y: H - 14,
+            'text-anchor': 'middle', fill: 'var(--chart-text)', 'font-size': 12.5, 'font-weight': 600
+          });
+          xTitle.textContent = '평균 점수 (점)';
+          svg.appendChild(xTitle);
+
+          const yTitle = svgEl('text', {
+            x: 18, y: pad.top + plotH / 2,
+            'text-anchor': 'middle', fill: 'var(--chart-text)', 'font-size': 12.5, 'font-weight': 600,
+            transform: 'rotate(-90 18 ' + (pad.top + plotH / 2) + ')'
+          });
+          yTitle.textContent = '1등급 비율 (%)';
+          svg.appendChild(yTitle);
+          return;
+        }
+
+        const active = analysis.activeModel;
+        let xLo = analysis.minX;
+        let xHi = analysis.maxX;
+        if (Number.isFinite(analysis.x0)) {
+          xLo = Math.min(xLo, analysis.x0);
+          xHi = Math.max(xHi, analysis.x0);
+        }
+        const xSpan = Math.max(xHi - xLo, 4);
+        const xMinPlot = Math.max(0, xLo - xSpan * 0.12);
+        const xMaxPlot = Math.min(100, xHi + xSpan * 0.12);
+
+        const samples = 120;
+        const curvePts = [];
+        let yMinRaw = Infinity;
+        let yMaxRaw = -Infinity;
+
+        for (let i = 0; i <= samples; i++) {
+          const x = xMinPlot + (xMaxPlot - xMinPlot) * (i / samples);
+          const pr = predictWithModel(active, x);
+          curvePts.push({ x, p: pr.point, low: pr.low, high: pr.high });
+          if (pr.low < yMinRaw) yMinRaw = pr.low;
+          if (pr.high > yMaxRaw) yMaxRaw = pr.high;
+        }
+
+        for (let i = 0; i < analysis.validRows.length; i++) {
+          const p = analysis.validRows[i].p;
+          if (p < yMinRaw) yMinRaw = p;
+          if (p > yMaxRaw) yMaxRaw = p;
+        }
+
+        if (analysis.prediction) {
+          yMinRaw = Math.min(yMinRaw, analysis.prediction.low);
+          yMaxRaw = Math.max(yMaxRaw, analysis.prediction.high);
+        }
+
+        const ySpan = Math.max(yMaxRaw - yMinRaw, 4);
+        const yMinPlot = Math.max(0, yMinRaw - ySpan * 0.1);
+        const yMaxPlot = Math.min(100, yMaxRaw + ySpan * 0.12);
+
+        const sx = x => pad.left + ((x - xMinPlot) / (xMaxPlot - xMinPlot || 1)) * plotW;
+        const sy = p => pad.top + plotH - ((p - yMinPlot) / (yMaxPlot - yMinPlot || 1)) * plotH;
+
+        const defs = svgEl('defs');
+        const clip = svgEl('clipPath', { id: 'gcPlotClip' });
+        clip.appendChild(svgEl('rect', { x: pad.left, y: pad.top, width: plotW, height: plotH }));
+        defs.appendChild(clip);
+        svg.appendChild(defs);
+
+        // Background frame
+        svg.appendChild(svgEl('rect', {
+          x: pad.left, y: pad.top, width: plotW, height: plotH,
+          fill: 'var(--surface-subtle)', opacity: 0.45
+        }));
+
+        // Grid & ticks
+        const xStep = niceStep(xMaxPlot - xMinPlot, 6);
+        const xStart = Math.ceil(xMinPlot / xStep) * xStep;
+        for (let x = xStart; x <= xMaxPlot + xStep * 0.001; x += xStep) {
+          const px = sx(x);
+          svg.appendChild(svgEl('line', {
+            x1: px, y1: pad.top, x2: px, y2: pad.top + plotH,
+            stroke: 'var(--chart-grid)', 'stroke-width': 1
+          }));
+          const tick = svgEl('text', {
+            x: px, y: pad.top + plotH + 18,
+            'text-anchor': 'middle', fill: 'var(--chart-text)', 'font-size': 11.5
+          });
+          tick.textContent = Number.isInteger(xStep) ? String(Math.round(x)) : x.toFixed(1);
+          svg.appendChild(tick);
+        }
+
+        const yStep = niceStep(yMaxPlot - yMinPlot, 5);
+        const yStart = Math.ceil(yMinPlot / yStep) * yStep;
+        for (let y = yStart; y <= yMaxPlot + yStep * 0.001; y += yStep) {
+          const py = sy(y);
+          svg.appendChild(svgEl('line', {
+            x1: pad.left, y1: py, x2: pad.left + plotW, y2: py,
+            stroke: 'var(--chart-grid)', 'stroke-width': 1
+          }));
+          const tick = svgEl('text', {
+            x: pad.left - 10, y: py + 4,
+            'text-anchor': 'end', fill: 'var(--chart-text)', 'font-size': 11.5
+          });
+          tick.textContent = Number.isInteger(yStep) ? String(Math.round(y)) : y.toFixed(1);
+          svg.appendChild(tick);
+        }
+
+        // Clipped plot layer
+        const plotLayer = svgEl('g', { 'clip-path': 'url(#gcPlotClip)' });
+
+        // 95% PI band
+        let bandD = '';
+        for (let i = 0; i < curvePts.length; i++) {
+          bandD += (i === 0 ? 'M ' : ' L ') + sx(curvePts[i].x).toFixed(2) + ' ' + sy(curvePts[i].high).toFixed(2);
+        }
+        for (let i = curvePts.length - 1; i >= 0; i--) {
+          bandD += ' L ' + sx(curvePts[i].x).toFixed(2) + ' ' + sy(curvePts[i].low).toFixed(2);
+        }
+        bandD += ' Z';
+        plotLayer.appendChild(svgEl('path', {
+          d: bandD,
+          fill: 'var(--chart-band)',
+          stroke: 'var(--chart-band-stroke)',
+          'stroke-width': 1
+        }));
+
+        // Regression curve / line
+        let lineD = '';
+        for (let i = 0; i < curvePts.length; i++) {
+          lineD += (i === 0 ? 'M ' : ' L ') + sx(curvePts[i].x).toFixed(2) + ' ' + sy(curvePts[i].p).toFixed(2);
+        }
+        plotLayer.appendChild(svgEl('path', {
+          d: lineD,
+          fill: 'none',
+          stroke: 'var(--chart-line)',
+          'stroke-width': 2.6,
+          'stroke-linejoin': 'round',
+          'stroke-linecap': 'round'
+        }));
+
+        // Scatter points
+        for (let i = 0; i < analysis.validRows.length; i++) {
+          const d = analysis.validRows[i];
+          const circle = svgEl('circle', {
+            cx: sx(d.x).toFixed(2),
+            cy: sy(d.p).toFixed(2),
+            r: 5,
+            fill: 'var(--chart-dot)',
+            stroke: 'var(--chart-dot-stroke)',
+            'stroke-width': 1.8
+          });
+          const title = svgEl('title');
+          title.textContent = d.name + ': 평균 ' + d.x + '점, 1등급 ' + d.p + '%';
+          circle.appendChild(title);
+          plotLayer.appendChild(circle);
+        }
+
+        // Prediction point & vertical 95% PI bar
+        if (analysis.prediction && Number.isFinite(analysis.x0)) {
+          const px = sx(analysis.x0);
+          const py = sy(analysis.prediction.point);
+          const pyLo = sy(analysis.prediction.low);
+          const pyHi = sy(analysis.prediction.high);
+
+          plotLayer.appendChild(svgEl('line', {
+            x1: px.toFixed(2), y1: pad.top, x2: px.toFixed(2), y2: pad.top + plotH,
+            stroke: 'var(--chart-pred)', 'stroke-width': 1, 'stroke-dasharray': '4 4', opacity: 0.55
+          }));
+          plotLayer.appendChild(svgEl('line', {
+            x1: px.toFixed(2), y1: pyLo.toFixed(2), x2: px.toFixed(2), y2: pyHi.toFixed(2),
+            stroke: 'var(--chart-pred)', 'stroke-width': 2.6, 'stroke-linecap': 'round'
+          }));
+          plotLayer.appendChild(svgEl('line', {
+            x1: (px - 5).toFixed(2), y1: pyLo.toFixed(2), x2: (px + 5).toFixed(2), y2: pyLo.toFixed(2),
+            stroke: 'var(--chart-pred)', 'stroke-width': 2.2
+          }));
+          plotLayer.appendChild(svgEl('line', {
+            x1: (px - 5).toFixed(2), y1: pyHi.toFixed(2), x2: (px + 5).toFixed(2), y2: pyHi.toFixed(2),
+            stroke: 'var(--chart-pred)', 'stroke-width': 2.2
+          }));
+          plotLayer.appendChild(svgEl('circle', {
+            cx: px.toFixed(2), cy: py.toFixed(2), r: 11,
+            fill: 'var(--chart-pred-halo)'
+          }));
+          const predDot = svgEl('circle', {
+            cx: px.toFixed(2), cy: py.toFixed(2), r: 6,
+            fill: 'var(--chart-pred)', stroke: 'var(--chart-dot-stroke)', 'stroke-width': 2
+          });
+          const pTitle = svgEl('title');
+          pTitle.textContent = '예측: 평균 ' + analysis.x0 + '점 → ' + analysis.prediction.point.toFixed(2) +
+            '% (95% CI: ' + analysis.prediction.low.toFixed(2) + '% ~ ' + analysis.prediction.high.toFixed(2) + '%)';
+          predDot.appendChild(pTitle);
+          plotLayer.appendChild(predDot);
+        }
+
+        svg.appendChild(plotLayer);
+
+        // Axes border lines
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, y1: pad.top, x2: pad.left, y2: pad.top + plotH,
+          stroke: 'var(--chart-axis)', 'stroke-width': 1.25
+        }));
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, y1: pad.top + plotH, x2: pad.left + plotW, y2: pad.top + plotH,
+          stroke: 'var(--chart-axis)', 'stroke-width': 1.25
+        }));
+
+        // Prediction callout badge (unclipped inside chart bounds)
+        if (analysis.prediction && Number.isFinite(analysis.x0)) {
+          const px = sx(analysis.x0);
+          const py = sy(analysis.prediction.point);
+          const labelText = '예측 ' + analysis.prediction.point.toFixed(2) + '%';
+          const boxW = 92;
+          const boxH = 24;
+          const placeLeft = px > pad.left + plotW - 115;
+          const bx = placeLeft ? px - boxW - 10 : px + 10;
+          const by = Math.max(pad.top + 4, Math.min(pad.top + plotH - boxH - 4, py - boxH / 2));
+
+          svg.appendChild(svgEl('rect', {
+            x: bx.toFixed(1), y: by.toFixed(1), width: boxW, height: boxH, rx: 6,
+            fill: 'var(--chart-callout-bg)', stroke: 'var(--chart-pred)', 'stroke-width': 1.2
+          }));
+          const callout = svgEl('text', {
+            x: (bx + boxW / 2).toFixed(1), y: (by + 16).toFixed(1),
+            'text-anchor': 'middle', fill: 'var(--chart-pred)', 'font-size': 11.5, 'font-weight': 700
+          });
+          callout.textContent = labelText;
+          svg.appendChild(callout);
+        }
+
+        // Axis titles
+        const xTitle = svgEl('text', {
+          x: pad.left + plotW / 2, y: H - 14,
+          'text-anchor': 'middle', fill: 'var(--chart-text)', 'font-size': 12.5, 'font-weight': 600
+        });
+        xTitle.textContent = '평균 점수 (점)';
+        svg.appendChild(xTitle);
+
+        const yTitle = svgEl('text', {
+          x: 18, y: pad.top + plotH / 2,
+          'text-anchor': 'middle', fill: 'var(--chart-text)', 'font-size': 12.5, 'font-weight': 600,
+          transform: 'rotate(-90 18 ' + (pad.top + plotH / 2) + ')'
+        });
+        yTitle.textContent = '1등급 비율 (%)';
+        svg.appendChild(yTitle);
+      }
+
+      function renderAll(options) {
+        const opts = options || {};
+        const analysis = analyzeData();
+        if (!opts.skipTable) {
+          renderTable(analysis, opts.focusRowId);
+        } else if (opts.rowId) {
+          updateRowVisuals(opts.rowId, analysis);
+        }
+        renderMetricsAndWarnings(analysis);
+        renderChart(analysis);
+      }
+
+      function loadSampleData() {
+        state.rows = SAMPLE_EXAMS.map(item => createRow(item.name, item.average, item.grade1, item.use));
+        state.isVirtualData = true;
+        state.predictRaw = '65';
+        el.predictInput.value = '65';
+        setDirty(true);
+        updateVirtualUI();
+        showFeedback('가상 데이터(검증용 7개 시험)를 불러왔습니다. 평균 65점 예측 결과를 확인하세요.', 'info');
+        renderAll();
+      }
+
+      function serializeExams() {
+        const exams = state.rows.map(row => {
+          const nameRes = normalizeExamName(row.name);
+          const avgRes = parseNumberField(row.average);
+          const g1Res = parseNumberField(row.grade1);
+          return {
+            name: nameRes.ok ? nameRes.value : row.name.trim(),
+            average: avgRes.ok ? avgRes.value : null,
+            grade1: g1Res.ok ? g1Res.value : null,
+            use: Boolean(row.use)
+          };
+        });
+        return { version: 1, exams };
+      }
+
+      function saveJsonFile() {
+        const payload = serializeExams();
+        const json = JSON.stringify(payload, null, 2);
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'exam_data.json';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setDirty(false);
+        showFeedback('exam_data.json 파일로 저장했습니다. (' + payload.exams.length + '행)', 'success');
+      }
+
+      function validateJsonPayload(data) {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          return 'JSON 최상위 구조가 객체가 아닙니다.';
+        }
+        if (data.version !== 1) {
+          return '지원하지 않는 파일 버전입니다. (version: 1 필요)';
+        }
+        if (!Array.isArray(data.exams)) {
+          return 'exams 배열이 없습니다.';
+        }
+        for (let i = 0; i < data.exams.length; i++) {
+          const item = data.exams[i];
+          if (!item || typeof item !== 'object' || Array.isArray(item)) {
+            return (i + 1) + '번째 항목 형식이 올바르지 않습니다.';
+          }
+          if (typeof item.name !== 'string') {
+            return (i + 1) + '번째 항목의 name이 문자열이 아닙니다.';
+          }
+          if (item.average !== null && (typeof item.average !== 'number' || !Number.isFinite(item.average))) {
+            return (i + 1) + '번째 항목의 average가 올바른 숫자 또는 null이 아닙니다.';
+          }
+          if (item.grade1 !== null && (typeof item.grade1 !== 'number' || !Number.isFinite(item.grade1))) {
+            return (i + 1) + '번째 항목의 grade1이 올바른 숫자 또는 null이 아닙니다.';
+          }
+          if (typeof item.use !== 'boolean') {
+            return (i + 1) + '번째 항목의 use가 boolean(true/false)이 아닙니다.';
+          }
+        }
+        return null;
+      }
+
+      function handleFileSelected(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          let parsed;
+          try {
+            parsed = JSON.parse(String(reader.result));
+          } catch (err) {
+            showFeedback('파일 불러오기 실패: 올바른 JSON 형식이 아닙니다. 기존 데이터를 유지합니다.', 'error');
+            return;
+          }
+
+          const errMsg = validateJsonPayload(parsed);
+          if (errMsg) {
+            showFeedback('파일 불러오기 실패: ' + errMsg + ' 기존 데이터를 유지합니다.', 'error');
+            return;
+          }
+
+          const applyLoaded = () => {
+            state.rows = parsed.exams.map(item => createRow(item.name, item.average, item.grade1, item.use));
+            state.isVirtualData = false;
+            setDirty(false);
+            updateVirtualUI();
+            renderAll();
+            showFeedback('"' + file.name + '"에서 ' + state.rows.length + '개 행을 불러와 재계산했습니다.', 'success');
+          };
+
+          maybeConfirmOverwrite(
+            '저장하지 않은 데이터가 있습니다. "' + file.name + '" 내용으로 덮어쓸까요?',
+            applyLoaded
+          );
+        };
+        reader.onerror = () => {
+          showFeedback('파일을 읽는 중 오류가 발생했습니다. 기존 데이터를 유지합니다.', 'error');
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function applyExcelPaste() {
+        const rawText = el.pasteInput.value;
+        const lines = rawText.split(/\r?\n/);
+        const added = [];
+        const failed = [];
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (line.trim() === '') continue;
+
+          const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+          if (cols.length < 3) {
+            failed.push(line);
+            continue;
+          }
+
+          const nameRaw = cols[0].trim();
+          const avgRaw = cols[1].trim();
+          const g1Raw = cols[2].trim().replace(/%$/, '').trim();
+
+          const nameRes = normalizeExamName(nameRaw);
+          const avgRes = parseNumberField(avgRaw);
+          const g1Res = parseNumberField(g1Raw);
+
+          const ok =
+            !nameRes.empty &&
+            nameRes.ok &&
+            avgRes.ok &&
+            avgRes.value >= 0 &&
+            avgRes.value <= 100 &&
+            g1Res.ok &&
+            g1Res.value > 0 &&
+            g1Res.value < 100;
+
+          if (!ok) {
+            failed.push(line);
+            continue;
+          }
+
+          added.push(createRow(nameRes.value, avgRes.value, g1Res.value, true));
+        }
+
+        if (added.length === 0 && failed.length === 0) {
+          el.pasteStatus.textContent = '붙여넣을 내용이 없습니다.';
+          el.pasteStatus.className = 'paste-status';
+          return;
+        }
+
+        if (added.length > 0) {
+          for (let i = 0; i < added.length; i++) {
+            state.rows.push(added[i]);
+          }
+          setDirty(true);
+          renderAll();
+        }
+
+        el.pasteInput.value = failed.join('\n');
+
+        if (failed.length > 0) {
+          el.pasteStatus.textContent = added.length + '행 추가됨 · 실패 ' + failed.length + '행은 입력창에 남겼습니다.';
+          el.pasteStatus.className = 'paste-status has-error';
+        } else {
+          el.pasteStatus.textContent = added.length + '행을 표에 추가했습니다.';
+          el.pasteStatus.className = 'paste-status is-ok';
+        }
+      }
+
+      // Event bindings
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+
+      el.btnSample.addEventListener('click', () => {
+        maybeConfirmOverwrite(
+          '저장하지 않은 데이터가 있습니다. 검증용 예시 데이터로 덮어쓸까요?',
+          loadSampleData
+        );
+      });
+
+      el.btnSave.addEventListener('click', saveJsonFile);
+
+      el.btnLoad.addEventListener('click', () => {
+        el.fileInput.value = '';
+        el.fileInput.click();
+      });
+
+      el.fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        handleFileSelected(file);
+        e.target.value = '';
+      });
+
+      el.btnCloseFeedback.addEventListener('click', hideFeedback);
+
+      el.predictInput.addEventListener('input', (e) => {
+        state.predictRaw = e.target.value;
+        renderAll({ skipTable: true });
+      });
+
+      for (let i = 0; i < el.modeRadios.length; i++) {
+        el.modeRadios[i].addEventListener('change', (e) => {
+          if (e.target.checked) {
+            state.modelMode = e.target.value;
+            renderAll({ skipTable: true });
+          }
+        });
+      }
+
+      el.btnAddRow.addEventListener('click', () => {
+        const row = createRow('', '', '', true);
+        state.rows.push(row);
+        setDirty(true);
+        renderAll({ focusRowId: row.id });
+      });
+
+      el.tbody.addEventListener('input', (e) => {
+        const target = e.target;
+        const tr = target.closest('tr[data-row-id]');
+        if (!tr) return;
+        const id = Number(tr.dataset.rowId);
+        const field = target.dataset.field;
+        if (!field || field === 'use') return;
+
+        const row = state.rows.find(r => r.id === id);
+        if (!row) return;
+
+        row[field] = target.value;
+        setDirty(true);
+        renderAll({ skipTable: true, rowId: id });
+      });
+
+      el.tbody.addEventListener('change', (e) => {
+        const target = e.target;
+        if (target.dataset.field !== 'use') return;
+        const tr = target.closest('tr[data-row-id]');
+        if (!tr) return;
+        const id = Number(tr.dataset.rowId);
+        const row = state.rows.find(r => r.id === id);
+        if (!row) return;
+
+        row.use = target.checked;
+        setDirty(true);
+        renderAll({ skipTable: true, rowId: id });
+      });
+
+      el.tbody.addEventListener('blur', (e) => {
+        const target = e.target;
+        if (target.dataset.field !== 'name') return;
+        const tr = target.closest('tr[data-row-id]');
+        if (!tr) return;
+        const id = Number(tr.dataset.rowId);
+        const row = state.rows.find(r => r.id === id);
+        if (!row) return;
+
+        const norm = normalizeExamName(row.name);
+        if (norm.ok && norm.value !== row.name) {
+          row.name = norm.value;
+          target.value = norm.value;
+          setDirty(true);
+          renderAll({ skipTable: true, rowId: id });
+        }
+      }, true);
+
+      el.tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="delete"]');
+        if (!btn) return;
+        const tr = btn.closest('tr[data-row-id]');
+        if (!tr) return;
+        const id = Number(tr.dataset.rowId);
+        state.rows = state.rows.filter(r => r.id !== id);
+        if (state.rows.length === 0) {
+          state.isVirtualData = false;
+          updateVirtualUI();
+        }
+        setDirty(true);
+        renderAll();
+      });
+
+      el.btnApplyPaste.addEventListener('click', applyExcelPaste);
+      el.btnClearPaste.addEventListener('click', () => {
+        el.pasteInput.value = '';
+        el.pasteStatus.textContent = '';
+        el.pasteStatus.className = 'paste-status';
+        el.pasteInput.focus();
+      });
+
+      el.btnConfirmCancel.addEventListener('click', closeConfirm);
+      el.btnConfirmOk.addEventListener('click', () => {
+        const fn = state.pendingConfirm;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+      el.confirmModal.addEventListener('click', (e) => {
+        if (e.target === el.confirmModal) closeConfirm();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !el.confirmModal.classList.contains('hidden')) {
+          closeConfirm();
+        }
+      });
+
+      // Initialize
+      applyTheme();
+      setDirty(false);
+      updateVirtualUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
