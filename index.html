@@ -588,6 +588,94 @@
       margin-top: 2px;
     }
 
+    /* Prediction Interval Breakdown (100% ~ 95%) */
+    .pi-panel {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      margin-bottom: 14px;
+    }
+
+    .pi-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pi-panel-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .pi-panel-meta {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pi-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pi-row.is-primary {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .pi-level {
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 44px;
+      white-space: nowrap;
+    }
+
+    .pi-row.is-primary .pi-level {
+      color: var(--primary);
+    }
+
+    .pi-range-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      text-align: right;
+    }
+
+    .pi-range {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pi-note {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
     /* Metrics Grid */
     .metrics-grid {
       display: grid;
@@ -1087,6 +1175,15 @@
         text-align: left;
       }
 
+      .pi-panel {
+        padding: 10px;
+      }
+
+      .pi-row {
+        padding: 6px 8px;
+        font-size: 0.8rem;
+      }
+
       .metrics-grid {
         gap: 7px;
       }
@@ -1238,6 +1335,14 @@
             </div>
           </div>
 
+          <div class="pi-panel" aria-live="polite">
+            <div class="pi-panel-header">
+              <span class="pi-panel-title">신뢰수준별 예측구간 (100% ~ 95%)</span>
+              <span class="pi-panel-meta">1% 단위</span>
+            </div>
+            <ul id="piList" class="pi-list" aria-label="100%부터 95%까지 예측구간 목록"></ul>
+          </div>
+
           <div class="metrics-grid">
             <div class="metric-box">
               <div class="metric-label">적용 모형</div>
@@ -1360,15 +1465,63 @@
 
       const SVG_NS = 'http://www.w3.org/2000/svg';
 
-      const T_TABLE = [
-        null,
-        12.7062, 4.3027, 3.1824, 2.7764, 2.5706,
-        2.4469, 2.3646, 2.3060, 2.2622, 2.2281,
-        2.2010, 2.1788, 2.1604, 2.1448, 2.1314,
-        2.1199, 2.1098, 2.1009, 2.0930, 2.0860,
-        2.0796, 2.0739, 2.0687, 2.0639, 2.0595,
-        2.0555, 2.0518, 2.0484, 2.0452, 2.0423
-      ];
+      const PI_LEVELS = [100, 99, 98, 97, 96, 95];
+
+      const Z_CRIT = {
+        99: 2.5758,
+        98: 2.3263,
+        97: 2.1701,
+        96: 2.0537,
+        95: 1.9600
+      };
+
+      const T_TABLES = {
+        99: [
+          null,
+          63.6567, 9.9248, 5.8409, 4.6041, 4.0321,
+          3.7074, 3.4995, 3.3554, 3.2498, 3.1693,
+          3.1058, 3.0545, 3.0123, 2.9768, 2.9467,
+          2.9208, 2.8982, 2.8784, 2.8609, 2.8453,
+          2.8314, 2.8188, 2.8073, 2.7969, 2.7874,
+          2.7787, 2.7707, 2.7633, 2.7564, 2.7500
+        ],
+        98: [
+          null,
+          31.8205, 6.9646, 4.5407, 3.7469, 3.3649,
+          3.1427, 2.9980, 2.8965, 2.8214, 2.7638,
+          2.7181, 2.6810, 2.6503, 2.6245, 2.6025,
+          2.5835, 2.5669, 2.5524, 2.5395, 2.5280,
+          2.5176, 2.5083, 2.4999, 2.4922, 2.4851,
+          2.4786, 2.4727, 2.4671, 2.4620, 2.4573
+        ],
+        97: [
+          null,
+          21.2049, 5.6428, 3.8960, 3.2976, 3.0029,
+          2.8289, 2.7146, 2.6338, 2.5738, 2.5275,
+          2.4907, 2.4607, 2.4358, 2.4149, 2.3970,
+          2.3815, 2.3681, 2.3562, 2.3456, 2.3362,
+          2.3278, 2.3202, 2.3132, 2.3069, 2.3011,
+          2.2958, 2.2909, 2.2864, 2.2822, 2.2783
+        ],
+        96: [
+          null,
+          15.8945, 4.8487, 3.4819, 2.9985, 2.7565,
+          2.6122, 2.5168, 2.4490, 2.3984, 2.3593,
+          2.3281, 2.3027, 2.2816, 2.2638, 2.2485,
+          2.2354, 2.2238, 2.2137, 2.2047, 2.1967,
+          2.1894, 2.1829, 2.1770, 2.1715, 2.1666,
+          2.1620, 2.1578, 2.1539, 2.1503, 2.1470
+        ],
+        95: [
+          null,
+          12.7062, 4.3027, 3.1824, 2.7764, 2.5706,
+          2.4469, 2.3646, 2.3060, 2.2622, 2.2281,
+          2.2010, 2.1788, 2.1604, 2.1448, 2.1314,
+          2.1199, 2.1098, 2.1009, 2.0930, 2.0860,
+          2.0796, 2.0739, 2.0687, 2.0639, 2.0595,
+          2.0555, 2.0518, 2.0484, 2.0452, 2.0423
+        ]
+      };
 
       const SAMPLE_EXAMS = [
         { name: '2001-03', average: 55, grade1: 3.4, use: true },
@@ -1421,6 +1574,7 @@
         orgCountEdu: document.getElementById('orgCountEdu'),
         predValue: document.getElementById('predValue'),
         predInterval: document.getElementById('predInterval'),
+        piList: document.getElementById('piList'),
         clampNote: document.getElementById('clampNote'),
         metricModel: document.getElementById('metricModel'),
         metricCount: document.getElementById('metricCount'),
@@ -1538,10 +1692,18 @@
         };
       }
 
-      function getTCritical(df) {
+      function getTCritical(df, level) {
+        const lvl = level === undefined ? 95 : level;
         if (df <= 0 || !Number.isFinite(df)) return NaN;
-        if (df <= 30) return T_TABLE[df];
-        return 1.96 + 2.4 / df;
+        if (lvl === 100) return Infinity;
+        const table = T_TABLES[lvl];
+        if (df <= 30 && table) return table[df];
+        if (lvl === 95) return 1.96 + 2.4 / df;
+        const z = Z_CRIT[lvl];
+        if (!Number.isFinite(z)) return NaN;
+        const z3 = z * z * z;
+        const z5 = z3 * z * z;
+        return z + (z3 + z) / (4 * df) + (5 * z5 + 16 * z3 + 3 * z) / (96 * df * df);
       }
 
       function fitOLS(xs, ys) {
@@ -1650,20 +1812,48 @@
         return lhs + ' = ' + bStr + 'x ' + sign + ' ' + absA;
       }
 
-      function predictWithModel(model, x0) {
-        const t = getTCritical(model.fit.df);
+      function predictWithModel(model, x0, level) {
+        const lvl = level === undefined ? 95 : level;
+        const yHat = model.fit.a + model.fit.b * x0;
+
+        if (lvl === 100) {
+          if (model.type === 'logit') {
+            return {
+              level: 100,
+              point: invLogitPercent(yHat),
+              low: 0,
+              high: 100,
+              isFullDomain: true,
+              clampedPoint: false,
+              clampedInterval: false
+            };
+          }
+          const pRes = clampPercent(yHat);
+          return {
+            level: 100,
+            point: pRes.value,
+            low: 0,
+            high: 100,
+            isFullDomain: true,
+            clampedPoint: pRes.clamped,
+            clampedInterval: false
+          };
+        }
+
+        const t = getTCritical(model.fit.df, lvl);
         const seFactor = Math.sqrt(1 + 1 / model.fit.n + Math.pow(x0 - model.fit.meanX, 2) / model.fit.sxx);
         const margin = t * model.fit.s * seFactor;
-        const yHat = model.fit.a + model.fit.b * x0;
 
         if (model.type === 'logit') {
           const point = invLogitPercent(yHat);
           const low = invLogitPercent(yHat - margin);
           const high = invLogitPercent(yHat + margin);
           return {
+            level: lvl,
             point,
             low,
             high,
+            isFullDomain: false,
             clampedPoint: false,
             clampedInterval: false
           };
@@ -1673,12 +1863,27 @@
         const lRes = clampPercent(yHat - margin);
         const hRes = clampPercent(yHat + margin);
         return {
+          level: lvl,
           point: pRes.value,
           low: lRes.value,
           high: hRes.value,
+          isFullDomain: false,
           clampedPoint: pRes.clamped,
           clampedInterval: lRes.clamped || hRes.clamped
         };
+      }
+
+      function predictIntervals(model, x0) {
+        return PI_LEVELS.map(level => {
+          const pr = predictWithModel(model, x0, level);
+          return {
+            level: pr.level,
+            low: pr.low,
+            high: pr.high,
+            isFullDomain: pr.isFullDomain,
+            clampedInterval: pr.clampedInterval
+          };
+        });
       }
 
       function analyzeData() {
@@ -1753,6 +1958,7 @@
           autoSelected: null,
           activeModel: null,
           prediction: null,
+          predictionIntervals: null,
           x0: NaN,
           minX: NaN,
           maxX: NaN
@@ -1816,7 +2022,8 @@
         const predRes = parseNumberField(state.predictRaw);
         const hasX0 = predRes.ok && predRes.value >= 0 && predRes.value <= 100;
         const x0 = hasX0 ? predRes.value : NaN;
-        const prediction = hasX0 ? predictWithModel(activeModel, x0) : null;
+        const prediction = hasX0 ? predictWithModel(activeModel, x0, 95) : null;
+        const predictionIntervals = hasX0 ? predictIntervals(activeModel, x0) : null;
 
         base.canFit = true;
         base.linear = linear;
@@ -1827,6 +2034,7 @@
         base.maxX = maxX;
         base.x0 = x0;
         base.prediction = prediction;
+        base.predictionIntervals = predictionIntervals;
 
         return base;
       }
@@ -2099,10 +2307,56 @@
           : '전체 ' + state.rows.length + '행 · ' + ORGANIZER_LABELS[state.organizerFilter] + ' 유효 ' + analysis.validRows.length + '행';
       }
 
+      function renderPredictionIntervals(analysis) {
+        const list = el.piList;
+        if (!list) return;
+        while (list.firstChild) {
+          list.removeChild(list.firstChild);
+        }
+
+        const intervals = analysis.canFit && analysis.predictionIntervals ? analysis.predictionIntervals : null;
+        for (let i = 0; i < PI_LEVELS.length; i++) {
+          const level = PI_LEVELS[i];
+          const entry = intervals ? intervals[i] : null;
+
+          const li = document.createElement('li');
+          li.className = level === 95 ? 'pi-row is-primary' : 'pi-row';
+
+          const lbl = document.createElement('span');
+          lbl.className = 'pi-level';
+          lbl.textContent = level + '%';
+          li.appendChild(lbl);
+
+          const wrap = document.createElement('span');
+          wrap.className = 'pi-range-wrap';
+
+          const rangeSpan = document.createElement('span');
+          rangeSpan.className = 'pi-range';
+          if (entry) {
+            rangeSpan.textContent = entry.low.toFixed(2) + '% ~ ' + entry.high.toFixed(2) + '%';
+          } else {
+            rangeSpan.textContent = '-';
+          }
+          wrap.appendChild(rangeSpan);
+
+          if (entry && entry.isFullDomain) {
+            const note = document.createElement('span');
+            note.className = 'pi-note';
+            note.textContent = '전체 범위 (t → ∞)';
+            wrap.appendChild(note);
+          }
+
+          li.appendChild(wrap);
+          list.appendChild(li);
+        }
+      }
+
       function renderMetricsAndWarnings(analysis) {
         while (el.warningsList.firstChild) {
           el.warningsList.removeChild(el.warningsList.firstChild);
         }
+
+        renderPredictionIntervals(analysis);
 
         const addWarning = (text, isInfo) => {
           const item = document.createElement('div');
