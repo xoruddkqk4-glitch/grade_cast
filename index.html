@@ -20,6 +20,7 @@
       --primary-hover: #2f49b8;
       --primary-soft: #edf2ff;
       --primary-border: #bac8ff;
+      --primary-halo: rgba(59, 91, 219, 0.22);
       --success: #0f766e;
       --success-bg: #e6f7f4;
       --success-border: #99e2d8;
@@ -30,6 +31,7 @@
       --danger-hover: #991b1b;
       --danger-bg: #fef2f2;
       --danger-border: #f5b5b5;
+      --danger-halo: rgba(185, 28, 28, 0.18);
       --virtual: #6d28d9;
       --virtual-bg: #f3e8ff;
       --virtual-border: #d8b4fe;
@@ -77,6 +79,7 @@
       --primary-hover: #91a7ff;
       --primary-soft: rgba(116, 143, 252, 0.14);
       --primary-border: rgba(116, 143, 252, 0.42);
+      --primary-halo: rgba(116, 143, 252, 0.26);
       --success: #5eead4;
       --success-bg: rgba(20, 184, 166, 0.14);
       --success-border: rgba(94, 234, 212, 0.35);
@@ -87,6 +90,7 @@
       --danger-hover: #f87171;
       --danger-bg: rgba(239, 68, 68, 0.15);
       --danger-border: rgba(252, 165, 165, 0.38);
+      --danger-halo: rgba(252, 165, 165, 0.22);
       --virtual: #d8b4fe;
       --virtual-bg: rgba(139, 92, 246, 0.18);
       --virtual-border: rgba(216, 180, 254, 0.4);
@@ -448,15 +452,116 @@
     }
 
     /* Prediction Controls */
-    .controls-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 12px;
-      align-items: end;
-      margin-bottom: 12px;
+    .predict-field {
+      margin-bottom: 14px;
     }
 
-    .filter-row {
+    .predict-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .predict-label-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .predict-box {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) 36px;
+      align-items: center;
+      height: 56px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .predict-box:focus-within {
+      border-color: var(--primary-hover);
+      box-shadow: 0 0 0 5px var(--primary-halo);
+    }
+
+    .predict-box.is-alert {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 4px var(--danger-halo);
+    }
+
+    .predict-box.is-alert:focus-within {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 5px var(--danger-halo);
+    }
+
+    .predict-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: center;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      padding: 0 4px;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .predict-input::-webkit-outer-spin-button,
+    .predict-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .predict-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 600;
+      opacity: 1;
+    }
+
+    .predict-unit {
+      text-align: right;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      user-select: none;
+    }
+
+    .predict-box.is-alert .predict-unit {
+      color: var(--danger);
+    }
+
+    .predict-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .predict-hint-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: end;
       margin-bottom: 14px;
     }
 
@@ -1236,6 +1341,19 @@
         font-size: 0.8rem;
       }
 
+      .predict-box {
+        height: 52px;
+        padding: 0 12px;
+      }
+
+      .predict-input {
+        font-size: 1.38rem;
+      }
+
+      .predict-unit {
+        font-size: 0.96rem;
+      }
+
       .controls-row {
         grid-template-columns: minmax(0, 1fr);
         gap: 10px;
@@ -1384,11 +1502,30 @@
             <h2 class="card-title">예측 결과</h2>
           </div>
 
-          <div class="controls-row">
-            <div class="field">
-              <label for="predictInput" class="field-label">새 시험 평균 점수 (0~100)</label>
-              <input id="predictInput" type="number" class="input input-lg" min="0" max="100" step="0.1" inputmode="decimal" placeholder="예: 65">
+          <div class="field predict-field">
+            <label for="predictInput" class="predict-label">
+              <svg class="predict-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+              <span>새 시험 평균 점수 (0~100)</span>
+            </label>
+            <div id="predictBox" class="predict-box">
+              <span aria-hidden="true"></span>
+              <input id="predictInput" type="number" class="predict-input" min="0" max="100" step="0.1" inputmode="decimal" placeholder="예: 65" aria-describedby="predictHint">
+              <span class="predict-unit" aria-hidden="true">점</span>
             </div>
+            <div id="predictHint" class="predict-hint hidden" role="alert">
+              <svg class="predict-hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span id="predictHintText"></span>
+            </div>
+          </div>
+
+          <div class="controls-row">
             <div class="field">
               <span class="field-label">모형 선택</span>
               <div class="segmented" role="radiogroup" aria-label="회귀 모형 선택">
@@ -1400,9 +1537,6 @@
                 <label for="modeLogit">로짓</label>
               </div>
             </div>
-          </div>
-
-          <div class="filter-row">
             <div class="field">
               <span class="field-label">주관 기관 (6·9·11월 평가원 · 그 외 교육청)</span>
               <div class="segmented segmented-full" role="radiogroup" aria-label="주관 기관 필터">
@@ -1655,7 +1789,10 @@
         feedbackText: document.getElementById('feedbackText'),
         btnCloseFeedback: document.getElementById('btnCloseFeedback'),
         dirtyBadge: document.getElementById('dirtyBadge'),
+        predictBox: document.getElementById('predictBox'),
         predictInput: document.getElementById('predictInput'),
+        predictHint: document.getElementById('predictHint'),
+        predictHintText: document.getElementById('predictHintText'),
         modeRadios: document.querySelectorAll('input[name="modelMode"]'),
         organizerRadios: document.querySelectorAll('input[name="organizerFilter"]'),
         orgCountAll: document.getElementById('orgCountAll'),
@@ -2535,6 +2672,22 @@
         el.orgCountKice.textContent = String(analysis.organizerCounts.kice);
         el.orgCountEdu.textContent = String(analysis.organizerCounts.edu);
 
+        const rawTrim = String(state.predictRaw || '').trim();
+        let predictAlertMsg = '';
+        if (rawTrim !== '' && !Number.isFinite(analysis.x0) && analysis.canFit) {
+          predictAlertMsg = '0~100 사이의 평균 점수를 입력해 주세요.';
+        } else if (rawTrim !== '') {
+          const checkRes = parseNumberField(rawTrim);
+          if (!checkRes.ok || checkRes.value < 0 || checkRes.value > 100) {
+            predictAlertMsg = '0~100 사이의 평균 점수를 입력해 주세요.';
+          }
+        } else if (analysis.canFit) {
+          predictAlertMsg = '새 시험 평균 점수를 입력해 주세요.';
+        }
+        el.predictBox.classList.toggle('is-alert', Boolean(predictAlertMsg));
+        el.predictHint.classList.toggle('hidden', !predictAlertMsg);
+        el.predictHintText.textContent = predictAlertMsg;
+
         if (!analysis.canFit) {
           el.predValue.textContent = '-';
           el.predInterval.textContent = '-';
@@ -2572,10 +2725,6 @@
             el.predInterval.textContent = '-';
             el.clampNote.classList.add('hidden');
             el.clampNote.textContent = '';
-            const rawTrim = String(state.predictRaw || '').trim();
-            if (rawTrim !== '') {
-              addWarning('예측할 평균 점수는 0~100 사이의 숫자로 입력하세요.');
-            }
           }
 
           if (analysis.validRows.length < 8) {
